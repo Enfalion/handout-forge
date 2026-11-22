@@ -1,0 +1,171 @@
+<div class="hf-config-dialog-body">
+  <form class="hf-config-form standard-form" autocomplete="off">
+    <!-- Section 1: Layout & Visual Style -->
+    <fieldset class="hf-config-fieldset">
+      <legend><i class="fa-solid fa-palette"></i> {{localize "HANDOUT_FORGE.Config.SectionAppearance"}}</legend>
+
+      <div class="form-group">
+        <label for="hf-cfg-layout">{{localize "HANDOUT_FORGE.Config.Layout"}}</label>
+        <div class="form-fields">
+          <select id="hf-cfg-layout" name="layout">
+            {{#each layouts}}
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.localizedLabel}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.LayoutHint"}}</p>
+      </div>
+
+      <div class="form-group">
+        <label for="hf-cfg-theme">{{localize "HANDOUT_FORGE.Config.Theme"}}</label>
+        <div class="form-fields">
+          <select id="hf-cfg-theme" name="theme">
+            {{#each themes}}
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.localizedLabel}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.ThemeHint"}}</p>
+      </div>
+    </fieldset>
+
+    <!-- Section 2: Typography & Colors -->
+    <fieldset class="hf-config-fieldset">
+      <legend><i class="fa-solid fa-font"></i> {{localize "HANDOUT_FORGE.Config.SectionTypography"}}</legend>
+
+      <div class="form-group">
+        <label for="hf-cfg-font">{{localize "HANDOUT_FORGE.Config.FontFamily"}}</label>
+        <div class="form-fields">
+          <select id="hf-cfg-font" name="fontFamily">
+            {{#each fonts}}
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.localizedLabel}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.FontFamilyHint"}}</p>
+      </div>
+
+      <div class="form-group">
+        <label for="hf-cfg-fontsize">{{localize "HANDOUT_FORGE.Config.FontSize"}}</label>
+        <div class="form-fields">
+          <select id="hf-cfg-fontsize" name="fontSize">
+            {{#each fontSizes}}
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.localizedLabel}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.FontSizeHint"}}</p>
+      </div>
+
+      <div class="form-group">
+        <label for="hf-cfg-textcolor">{{localize "HANDOUT_FORGE.Config.TextColor"}}</label>
+        <div class="form-fields hf-color-fields">
+          <input type="color" id="hf-cfg-textcolor" name="textColorPicker" value="{{pickerColor}}" {{#if useThemeColor}}disabled{{/if}}>
+          <label class="checkbox hf-theme-color-toggle">
+            <input type="checkbox" name="useThemeColor" {{#if useThemeColor}}checked{{/if}}>
+            <span>{{localize "HANDOUT_FORGE.Config.UseThemeColor"}}</span>
+          </label>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.TextColorHint"}}</p>
+      </div>
+    </fieldset>
+
+    <!-- Section 3: Pagination & Audio -->
+    <fieldset class="hf-config-fieldset">
+      <legend><i class="fa-solid fa-book-open-reader"></i> {{localize "HANDOUT_FORGE.Config.SectionBehavior"}}</legend>
+
+      <div class="form-group">
+        <label for="hf-cfg-pagination">{{localize "HANDOUT_FORGE.Config.PaginationMode"}}</label>
+        <div class="form-fields">
+          <select id="hf-cfg-pagination" name="paginationMode">
+            {{#each paginationModes}}
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.localizedLabel}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.PaginationModeHint"}}</p>
+      </div>
+
+      <div class="form-group">
+        <label for="hf-cfg-sound">{{localize "HANDOUT_FORGE.Config.SoundPreset"}}</label>
+        <div class="form-fields">
+          <select id="hf-cfg-sound" name="soundPreset">
+            {{#each soundPresets}}
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.localizedLabel}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.SoundPresetHint"}}</p>
+      </div>
+    </fieldset>
+
+    <!-- Section 4: Format Details & Flourishes -->
+    <fieldset class="hf-config-fieldset">
+      <legend><i class="fa-solid fa-scroll"></i> {{localize "HANDOUT_FORGE.Config.SectionDetails"}}</legend>
+
+      <div class="form-group hf-checkbox-row">
+        <label>{{localize "HANDOUT_FORGE.Config.ShowToc"}}</label>
+        <div class="form-fields">
+          <input type="checkbox" name="showToc" {{#if config.showToc}}checked{{/if}}>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.ShowTocHint"}}</p>
+      </div>
+
+      <div class="form-group hf-checkbox-row">
+        <label>{{localize "HANDOUT_FORGE.Config.ShowPageNumbers"}}</label>
+        <div class="form-fields">
+          <input type="checkbox" name="showPageNumbers" {{#if config.showPageNumbers}}checked{{/if}}>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.ShowPageNumbersHint"}}</p>
+      </div>
+
+      <div class="form-group hf-checkbox-row">
+        <label>{{localize "HANDOUT_FORGE.Config.ShowWaxSeal"}}</label>
+        <div class="form-fields">
+          <input type="checkbox" name="showWaxSeal" {{#if config.showWaxSeal}}checked{{/if}}>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.ShowWaxSealHint"}}</p>
+      </div>
+
+      <div class="form-group hf-checkbox-row">
+        <label>{{localize "HANDOUT_FORGE.Config.UnrollAnimation"}}</label>
+        <div class="form-fields">
+          <input type="checkbox" name="unrollAnimation" {{#if config.unrollAnimation}}checked{{/if}}>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.UnrollAnimationHint"}}</p>
+      </div>
+
+      <div class="form-group">
+        <label for="hf-cfg-header">{{localize "HANDOUT_FORGE.Config.HeaderText"}}</label>
+        <div class="form-fields">
+          <input type="text" id="hf-cfg-header" name="headerText" value="{{config.headerText}}" placeholder="{{localize 'HANDOUT_FORGE.Config.HeaderTextPlaceholder'}}">
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.HeaderTextHint"}}</p>
+      </div>
+
+      <div class="form-group">
+        <label for="hf-cfg-footer">{{localize "HANDOUT_FORGE.Config.FooterText"}}</label>
+        <div class="form-fields">
+          <input type="text" id="hf-cfg-footer" name="footerText" value="{{config.footerText}}" placeholder="{{localize 'HANDOUT_FORGE.Config.FooterTextPlaceholder'}}">
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.FooterTextHint"}}</p>
+      </div>
+    </fieldset>
+
+    <!-- Footer Toolbar -->
+    <footer class="hf-config-footer form-footer">
+      <label class="checkbox hf-live-preview-toggle">
+        <input type="checkbox" name="livePreview" {{#if livePreview}}checked{{/if}}>
+        <span>{{localize "HANDOUT_FORGE.Config.LivePreview"}}</span>
+      </label>
+      <div class="hf-config-actions">
+        <button type="button" class="hf-btn hf-btn-secondary" data-action="resetDefaults">
+          <i class="fa-solid fa-rotate-left"></i> {{localize "HANDOUT_FORGE.Config.Reset"}}
+        </button>
+        <button type="button" class="hf-btn hf-btn-primary" data-action="saveConfig">
+          <i class="fa-solid fa-floppy-disk"></i> {{localize "HANDOUT_FORGE.Config.Save"}}
+        </button>
+      </div>
+    </footer>
+  </form>
+</div>

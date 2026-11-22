@@ -1,0 +1,143 @@
+{
+  "HANDOUT_FORGE": {
+    "SheetLabel": "Handout Forge (Atmospheric Handout)",
+    "Title": "Handout Forge",
+    "Header": {
+      "Configure": "Configure Handout",
+      "ToggleEdit": "Switch to Edit Mode",
+      "ToggleView": "Switch to Handout View",
+      "ShowPlayers": "Show Players",
+      "Close": "Close Handout",
+      "TableOfContents": "Table of Contents",
+      "EditPage": "Edit Page"
+    },
+    "Navigation": {
+      "PrevPage": "Previous Page",
+      "NextPage": "Next Page",
+      "BackToToc": "Back to Table of Contents",
+      "Contents": "Contents",
+      "PageIndicator": "Page {current} of {total}",
+      "SpreadIndicator": "Pages {left}–{right} of {total}"
+    },
+    "Editor": {
+      "JournalTitle": "Journal Title",
+      "Pages": "Pages",
+      "AddTextPage": "Add Text Page",
+      "AddImagePage": "Add Image Page",
+      "NewPageName": "New Page {number}",
+      "PageTitle": "Page Title",
+      "ShowPageTitle": "Display Page Title in Handout",
+      "PageType": "Page Type",
+      "PageContent": "Page Content (HTML / Enrichers)",
+      "ImageSource": "Image Path / URL",
+      "ImageCaption": "Image Caption",
+      "BrowseImage": "Browse Files",
+      "SavePage": "Save Page Changes",
+      "OpenNativeEditor": "Open Native ProseMirror Editor",
+      "MoveUp": "Move Page Up",
+      "MoveDown": "Move Page Down",
+      "DeletePage": "Delete Page",
+      "DeletePageConfirmTitle": "Delete Journal Page",
+      "DeletePageConfirmContent": "Are you sure you want to permanently delete \"{name}\"?",
+      "EmptyJournal": "This handout has no pages yet.",
+      "EmptyJournalHint": "Switch to Edit Mode or add a page to begin crafting your handout.",
+      "SavedNotification": "Page \"{name}\" saved."
+    },
+    "Config": {
+      "DialogTitle": "Handout Configuration: {name}",
+      "SectionAppearance": "Layout & Visual Style",
+      "SectionTypography": "Typography & Colors",
+      "SectionBehavior": "Pagination & Audio",
+      "SectionDetails": "Format Details & Flourishes",
+      "Layout": "Presentation Format (Layout)",
+      "LayoutHint": "Choose the physical form of this journal handout.",
+      "Theme": "Theme & Texture Variant",
+      "ThemeHint": "Select a surface material, color palette, and border framing.",
+      "FontFamily": "Font Family",
+      "FontFamilyHint": "Typography style for the body and headings of this handout.",
+      "FontSize": "Font Size",
+      "FontSizeHint": "Base text size scaled across pages.",
+      "TextColor": "Custom Text Color",
+      "TextColorHint": "Override the theme's default ink or carving color.",
+      "UseThemeColor": "Use Theme Default Color",
+      "PaginationMode": "Pagination Mode",
+      "PaginationModeHint": "Dynamic flows text automatically across book leaves; Manual maps 1 Journal Page to 1 Handout Page.",
+      "SoundPreset": "Audio Feedback Preset",
+      "SoundPresetHint": "Sound material played when opening, closing, or turning pages.",
+      "ShowToc": "Show Table of Contents",
+      "ShowTocHint": "Include an interactive Table of Contents on the opening page of multi-page books.",
+      "ShowPageNumbers": "Show Page Numbers",
+      "ShowPageNumbersHint": "Display folio numbers at the bottom edge of book pages.",
+      "ShowWaxSeal": "Show Decorative Wax Seal",
+      "ShowWaxSealHint": "Display an embossed crimson wax seal at the bottom of letters and parchments.",
+      "UnrollAnimation": "Unroll Animation on Open",
+      "UnrollAnimationHint": "Play a smooth scroll unrolling animation when the handout is opened.",
+      "HeaderText": "Header / Dateline Text",
+      "HeaderTextPlaceholder": "e.g., Waterdeep, 14th of Ches...",
+      "HeaderTextHint": "Optional inscription or date displayed at the top of letters, plaques, or tablets.",
+      "FooterText": "Footer / Signature Text",
+      "FooterTextPlaceholder": "e.g., Yours faithfully, Lord Neverember",
+      "FooterTextHint": "Optional signature or seal caption displayed at the bottom.",
+      "LivePreview": "Live Preview Changes",
+      "Save": "Save Configuration",
+      "Reset": "Reset to Defaults",
+      "Cancel": "Cancel"
+    },
+    "Layouts": {
+      "book-double": "Book (Double-Page Spread)",
+      "book-single": "Book (Single-Page Diary)",
+      "letter": "Letter / Parchment",
+      "scroll": "Scroll (Top & Bottom Rollers)",
+      "stone-tablet": "Stone Tablet (Chiseled Engraving)",
+      "wooden-plaque": "Wooden Plaque (Tavern Sign / Board)"
+    },
+    "Themes": {
+      "classic-parchment": "Classic Aged Parchment",
+      "light-vellum": "Royal Ivory Vellum",
+      "dark-grimoire": "Obsidian Arcane Grimoire",
+      "crimson-tome": "Crimson Leather Tome",
+      "weathered-scroll": "Sun-Bleached Papyrus",
+      "ancient-granite": "Ancient Chiseled Granite",
+      "sandstone-relic": "Desert Sandstone Relic",
+      "obsidian-monolith": "Volcanic Obsidian Monolith",
+      "tavern-oak": "Branded Tavern Oak",
+      "weathered-pine": "Weathered Driftwood Pine"
+    },
+    "Fonts": {
+      "theme-default": "Theme Default",
+      "serif-classic": "Classic Book Serif (Palatino / Antiqua)",
+      "serif-editorial": "Editorial Chronicle (Georgia / Times)",
+      "handwritten": "Handwritten Epistolary Script",
+      "gothic-medieval": "Medieval Inscription (Cinzel / Uncial)",
+      "chiseled-runic": "Monumental Chiseled Serif",
+      "typewriter": "Mechanical Typewriter / Ledger",
+      "sans-clean": "Clean Modern Sans-Serif"
+    },
+    "FontSizes": {
+      "small": "Small (90%)",
+      "medium": "Medium (100%)",
+      "large": "Large (120%)",
+      "xlarge": "Extra Large (140%)"
+    },
+    "PaginationModes": {
+      "auto": "Dynamic Auto-Pagination (Text Flow)",
+      "manual": "Manual Pagination (1 Journal Page = 1 Page)"
+    },
+    "SoundPresets": {
+      "auto": "Auto (Match Presentation Format)",
+      "paper": "Paper & Parchment Rustle",
+      "stone": "Heavy Stone Slide & Scrape",
+      "wood": "Wooden Plank Creak & Thud",
+      "off": "Off (Silent)"
+    },
+    "Settings": {
+      "EnableSoundsName": "Enable Handout Sounds",
+      "EnableSoundsHint": "Play material-appropriate sound effects when opening, closing, or turning pages in Handout Forge.",
+      "SoundVolumeName": "Handout Sound Volume",
+      "SoundVolumeHint": "Client volume level (0.0 to 1.0) for handout open, close, and page-turn audio.",
+      "DefaultScaleName": "Handout Window Scale (%)",
+      "DefaultScaleHint": "Relative viewport scale for Handout Forge windows (70% to 100%).",
+      "ShownToPlayersNotification": "Showing \"{name}\" to all players."
+    }
+  }
+}

@@ -1,0 +1,1280 @@
+/**
+ * Handout Forge — Complete Stylesheet (Foundry VTT V13 & V14)
+ *
+ * Pure modern CSS (CSS Custom Properties, Grid, Flexbox, SVG textures, keyframe animations).
+ * Covers all 6 presentation formats, 10 built-in themes, frameless player & GM views,
+ * inline GM Edit Mode, and the ApplicationV2 configuration dialog.
+ */
+
+/* -------------------------------------------------------------------------- */
+/*  Root Custom Properties & Defaults                                         */
+/* -------------------------------------------------------------------------- */
+
+.handout-forge-sheet {
+  --hf-surface-bg: #efe2c6;
+  --hf-surface-bg-alt: #e3d1ab;
+  --hf-surface-edge: #c6ab7b;
+  --hf-cover-bg: #4a2c18;
+  --hf-cover-border: #7a5230;
+  --hf-text-color: #362517;
+  --hf-heading-color: #522312;
+  --hf-accent-color: #8b3a22;
+  --hf-border-color: rgba(92, 61, 34, 0.38);
+  --hf-texture-image: url("../assets/textures/parchment-noise.svg");
+  --hf-font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --hf-font-size: 1.05rem;
+  --hf-line-height: 1.62;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Frameless ApplicationV2 Window Reset                                      */
+/* -------------------------------------------------------------------------- */
+
+.application.handout-forge-sheet.hf-frameless:not(.hf-edit-active) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible;
+}
+
+.application.handout-forge-sheet.hf-frameless:not(.hf-edit-active) > .window-header {
+  display: none !important;
+}
+
+.application.handout-forge-sheet.hf-frameless > .window-content {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.hf-sheet-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: var(--hf-text-color);
+  font-family: var(--hf-font-family);
+  font-size: var(--hf-font-size);
+  line-height: var(--hf-line-height);
+  user-select: text;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Floating Unobtrusive Header Controls                                      */
+/* -------------------------------------------------------------------------- */
+
+.hf-floating-header {
+  position: absolute;
+  top: 6px;
+  left: 16px;
+  right: 16px;
+  height: 36px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.hf-floating-header:active {
+  cursor: grabbing;
+}
+
+.hf-header-drag-handle {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+  color: #f0e6d2;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.hf-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(20, 16, 13, 0.76);
+  border: 1px solid rgba(212, 180, 131, 0.35);
+  border-radius: 20px;
+  padding: 3px 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Subtle appearance in handout view until hovered */
+.hf-mode-handout .hf-header-controls {
+  opacity: 0.42;
+}
+
+.hf-mode-handout:hover .hf-header-controls,
+.hf-header-controls:focus-within {
+  opacity: 1;
+}
+
+/* Player view: completely unobtrusive corner close button */
+.hf-player-view .hf-header-controls {
+  opacity: 0.18;
+  background: rgba(15, 12, 10, 0.65);
+  padding: 2px 5px;
+}
+
+.hf-player-view:hover .hf-header-controls {
+  opacity: 0.92;
+}
+
+.hf-ctrl-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: #f2e5ce;
+  font-size: 0.85rem;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.hf-ctrl-btn:hover {
+  background: rgba(255, 235, 195, 0.18);
+  color: #ffffff;
+}
+
+.hf-ctrl-btn.active {
+  background: rgba(196, 142, 63, 0.35);
+  color: #ffd98e;
+}
+
+.hf-ctrl-close:hover {
+  background: rgba(190, 45, 45, 0.72);
+  color: #ffffff;
+}
+
+.hf-ctrl-label {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Handout Stage & Shared Page Typography                                    */
+/* -------------------------------------------------------------------------- */
+
+.hf-handout-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 12px;
+}
+
+.hf-page-content {
+  color: var(--hf-text-color);
+  font-family: var(--hf-font-family);
+  font-size: var(--hf-font-size);
+  line-height: var(--hf-line-height);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.hf-page-content h1,
+.hf-page-content h2,
+.hf-page-content h3,
+.hf-page-content h4,
+.hf-chapter-title {
+  color: var(--hf-heading-color);
+  font-family: var(--hf-font-family);
+  margin: 0.4em 0 0.35em;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--hf-border-color);
+  padding-bottom: 0.15em;
+}
+
+.hf-chapter-header {
+  margin-bottom: 0.75em;
+  text-align: center;
+}
+
+.hf-chapter-title {
+  font-size: 1.45em;
+  letter-spacing: 0.03em;
+  border-bottom: 2px double var(--hf-border-color);
+  padding-bottom: 0.25em;
+}
+
+.hf-page-content p {
+  margin: 0 0 0.75em;
+  text-align: justify;
+}
+
+.hf-page-content ul,
+.hf-page-content ol {
+  margin: 0.35em 0 0.8em 1.4em;
+  padding: 0;
+}
+
+.hf-page-content li.hf-continued {
+  list-style-type: none;
+}
+
+.hf-page-content blockquote {
+  margin: 0.75em 0;
+  padding: 0.45em 1em;
+  border-left: 3px solid var(--hf-accent-color);
+  background: rgba(0, 0, 0, 0.04);
+  font-style: italic;
+}
+
+.hf-page-content hr {
+  border: none;
+  border-top: 1px solid var(--hf-border-color);
+  margin: 1em 15%;
+}
+
+.hf-page-content img,
+.hf-image-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.5em auto;
+  border-radius: 3px;
+  border: 1px solid var(--hf-border-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.hf-image-figure {
+  margin: 0.5em 0;
+  text-align: center;
+}
+
+.hf-image-figure figcaption {
+  font-size: 0.88em;
+  font-style: italic;
+  opacity: 0.85;
+  margin-top: 0.35em;
+}
+
+/* Foundry Enrichers: Content Links, Inline Rolls, Secret Blocks */
+.hf-page-content a.content-link,
+.hf-page-content a.inline-roll {
+  background: rgba(139, 58, 34, 0.12);
+  border: 1px solid var(--hf-border-color);
+  color: var(--hf-heading-color);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hf-page-content a.content-link:hover,
+.hf-page-content a.inline-roll:hover {
+  background: rgba(139, 58, 34, 0.24);
+  text-shadow: none;
+}
+
+.hf-page-content section.secret {
+  margin: 0.75em 0;
+  padding: 0.6em 0.85em;
+  border: 1px dashed var(--hf-accent-color);
+  border-radius: 5px;
+  background: rgba(139, 58, 34, 0.08);
+}
+
+.hf-user-player .hf-page-content section.secret:not(.revealed) {
+  display: none !important;
+}
+
+/* Inline GM Page Edit & Back to TOC Buttons */
+.hf-leaf-article,
+.hf-scroll-section {
+  position: relative;
+  height: 100%;
+}
+
+.hf-inline-page-edit,
+.hf-back-to-toc {
+  position: absolute;
+  top: 0;
+  z-index: 15;
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--hf-accent-color);
+  opacity: 0.35;
+  font-size: 0.95rem;
+  padding: 4px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.hf-inline-page-edit {
+  right: 0;
+}
+
+.hf-back-to-toc {
+  left: 0;
+}
+
+.hf-inline-page-edit:hover,
+.hf-back-to-toc:hover {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Table of Contents & Folio Numbers                                         */
+/* -------------------------------------------------------------------------- */
+
+.hf-toc-container {
+  padding: 1.2em 0.6em;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.hf-book-main-title {
+  text-align: center;
+  font-size: 1.75em;
+  color: var(--hf-heading-color);
+  margin: 0.3em 0 0.2em;
+  border: none;
+}
+
+.hf-ornament-rule {
+  height: 18px;
+  margin: 0.2em auto 0.8em;
+  width: 75%;
+  background: currentColor;
+  mask-image: url("../assets/textures/ornament-divider.svg");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-image: url("../assets/textures/ornament-divider.svg");
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  color: var(--hf-accent-color);
+}
+
+.hf-toc-heading {
+  text-align: center;
+  font-size: 1.05em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--hf-accent-color);
+  margin: 0 0 0.9em;
+  border: none;
+}
+
+.hf-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  overflow-y: auto;
+}
+
+.hf-toc-link {
+  width: 100%;
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--hf-text-color);
+  font-family: var(--hf-font-family);
+  font-size: 1em;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.hf-toc-link:hover {
+  background: rgba(139, 58, 34, 0.1);
+  color: var(--hf-heading-color);
+}
+
+.hf-toc-title {
+  font-weight: 600;
+}
+
+.hf-toc-dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--hf-border-color);
+  margin: 0 4px;
+}
+
+.hf-toc-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--hf-accent-color);
+}
+
+.hf-folio {
+  position: absolute;
+  bottom: 14px;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  color: var(--hf-accent-color);
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.hf-folio-left {
+  left: 34px;
+}
+
+.hf-folio-right {
+  right: 34px;
+}
+
+.hf-folio-center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  1. LAYOUT: BOOK (DOUBLE-PAGE SPREAD)                                      */
+/* -------------------------------------------------------------------------- */
+
+.hf-book-double-cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.45)),
+    var(--hf-cover-bg);
+  border: 3px solid var(--hf-cover-border);
+  border-radius: 10px;
+  padding: 18px 22px 22px;
+  box-sizing: border-box;
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, 0.68),
+    inset 0 0 18px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: stretch;
+}
+
+.hf-book-spread {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  background: var(--hf-surface-edge);
+  border-radius: 5px;
+  box-shadow:
+    0 4px 0 var(--hf-surface-edge),
+    0 8px 0 rgba(0, 0, 0, 0.28),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.hf-book-spread .hf-page-leaf {
+  position: relative;
+  background-color: var(--hf-surface-bg);
+  background-image: var(--hf-texture-image);
+  background-repeat: repeat;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.hf-book-spread .hf-leaf-left {
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.09) 0%, transparent 10%, transparent 86%, rgba(0, 0, 0, 0.22) 100%),
+    var(--hf-texture-image);
+  border-right: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.hf-book-spread .hf-leaf-right {
+  background-image:
+    linear-gradient(to left, rgba(0, 0, 0, 0.09) 0%, transparent 10%, transparent 86%, rgba(0, 0, 0, 0.22) 100%),
+    var(--hf-texture-image);
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.hf-book-spine {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.55),
+    rgba(40, 25, 12, 0.35) 50%,
+    rgba(0, 0, 0, 0.55)
+  );
+  z-index: 10;
+}
+
+.hf-page-inner {
+  position: relative;
+  flex: 1;
+  padding: 36px 38px 44px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.hf-sheet-root[data-pagination="auto"] .hf-book-spread .hf-page-inner {
+  overflow: hidden;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  2. LAYOUT: BOOK (SINGLE-PAGE DIARY)                                       */
+/* -------------------------------------------------------------------------- */
+
+.hf-surface-book-single {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.45)),
+    var(--hf-cover-bg);
+  border: 3px solid var(--hf-cover-border);
+  border-radius: 8px 12px 12px 8px;
+  padding: 18px 20px 22px 26px;
+  box-sizing: border-box;
+  box-shadow:
+    0 20px 46px rgba(0, 0, 0, 0.65),
+    inset 6px 0 14px rgba(0, 0, 0, 0.6);
+  display: flex;
+}
+
+.hf-surface-book-single .hf-leaf-single {
+  position: relative;
+  flex: 1;
+  background-color: var(--hf-surface-bg);
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.04) 6%, transparent 16%, transparent 92%, rgba(0, 0, 0, 0.08) 100%),
+    var(--hf-texture-image);
+  border-radius: 2px 6px 6px 2px;
+  box-shadow:
+    3px 4px 0 var(--hf-surface-edge),
+    6px 8px 18px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  3. LAYOUT: LETTER / PARCHMENT                                             */
+/* -------------------------------------------------------------------------- */
+
+.hf-surface-letter {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.hf-surface-letter .hf-leaf-single {
+  position: relative;
+  flex: 1;
+  background-color: var(--hf-surface-bg);
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgba(92, 61, 30, 0.22) 100%),
+    var(--hf-texture-image);
+  border: 1px solid var(--hf-surface-edge);
+  border-radius: 4px;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.62),
+    inset 0 0 36px rgba(98, 63, 28, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hf-surface-letter .hf-page-inner {
+  margin: 14px;
+  border: 1px solid var(--hf-border-color);
+  padding: 28px 34px 36px;
+}
+
+/* Header Dateline, Footer Signature & Embossed Wax Seal */
+.hf-inscription-header {
+  text-align: right;
+  font-style: italic;
+  font-size: 0.95em;
+  color: var(--hf-accent-color);
+  margin-bottom: 1.1em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px dashed var(--hf-border-color);
+}
+
+.hf-handout-footer {
+  margin-top: auto;
+  padding-top: 1.2em;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+}
+
+.hf-inscription-footer {
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.08em;
+  color: var(--hf-heading-color);
+  text-align: right;
+}
+
+.hf-wax-seal {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  background-image: url("../assets/textures/wax-seal.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.42));
+}
+
+/* -------------------------------------------------------------------------- */
+/*  4. LAYOUT: SCROLL (FIXED TOP & BOTTOM ROLLERS + UNROLL ANIMATION)         */
+/* -------------------------------------------------------------------------- */
+
+.hf-scroll-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.hf-scroll-roller {
+  position: relative;
+  width: 100%;
+  height: 34px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+}
+
+.hf-roller-rod {
+  flex: 1;
+  height: 24px;
+  background: linear-gradient(
+    to bottom,
+    #875a31 0%,
+    #b5834e 24%,
+    #5e3a1a 68%,
+    #2e1a09 100%
+  );
+  border-top: 1px solid rgba(255, 224, 173, 0.45);
+  border-bottom: 1px solid #1c0f04;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.hf-roller-finial {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(
+    to bottom,
+    #d4af37 0%,
+    #fff1a8 28%,
+    #99731c 70%,
+    #4a3508 100%
+  );
+  border: 1px solid #4a3508;
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.45);
+}
+
+.hf-finial-left {
+  border-radius: 10px 3px 3px 10px;
+}
+
+.hf-finial-right {
+  border-radius: 3px 10px 10px 3px;
+}
+
+.hf-scroll-body {
+  position: relative;
+  width: calc(100% - 48px);
+  flex: 1;
+  background-color: var(--hf-surface-bg);
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.32) 0%,
+      rgba(0, 0, 0, 0.06) 24px,
+      transparent 60px,
+      transparent calc(100% - 60px),
+      rgba(0, 0, 0, 0.06) calc(100% - 24px),
+      rgba(0, 0, 0, 0.34) 100%
+    ),
+    var(--hf-texture-image);
+  border-left: 2px solid var(--hf-surface-edge);
+  border-right: 2px solid var(--hf-surface-edge);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    inset 0 0 28px rgba(92, 61, 30, 0.24);
+  padding: 28px 38px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.hf-scroll-section + .hf-scroll-section {
+  margin-top: 1.8em;
+  padding-top: 1.4em;
+  border-top: 2px dotted var(--hf-border-color);
+}
+
+/* Optional CSS Unroll Animation on Open */
+@keyframes hfScrollUnroll {
+  0% {
+    max-height: 0;
+    opacity: 0.25;
+    transform: scaleY(0.08);
+  }
+  100% {
+    max-height: 1200px;
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.hf-unroll-animate .hf-scroll-body {
+  transform-origin: top center;
+  animation: hfScrollUnroll 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  5. LAYOUT: STONE TABLET (CHISELED ENGRAVING & ROUGH STONE RELIEF)         */
+/* -------------------------------------------------------------------------- */
+
+.hf-surface-stone-tablet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.hf-surface-stone-tablet .hf-leaf-single {
+  position: relative;
+  flex: 1;
+  background-color: var(--hf-surface-bg);
+  background-image:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
+    radial-gradient(circle at 75% 80%, rgba(0, 0, 0, 0.32), transparent 65%),
+    var(--hf-texture-image);
+  border: 6px outset var(--hf-cover-border);
+  border-radius: 14px 18px 12px 16px;
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.78),
+    inset 0 3px 4px rgba(255, 255, 255, 0.22),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.65),
+    inset 0 0 32px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hf-surface-stone-tablet .hf-page-inner {
+  margin: 14px;
+  border: 2px groove var(--hf-border-color);
+  border-radius: 8px;
+  padding: 28px 34px 38px;
+}
+
+/* Engraved / Chiseled Typography Effect */
+.hf-layout-stone-tablet .hf-page-content,
+.hf-layout-stone-tablet .hf-chapter-title,
+.hf-layout-stone-tablet .hf-inscription-header,
+.hf-layout-stone-tablet .hf-inscription-footer {
+  text-shadow:
+    -1px -1px 1px rgba(0, 0, 0, 0.85),
+    1px 1px 1px rgba(255, 255, 255, 0.24);
+  letter-spacing: 0.025em;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  6. LAYOUT: WOODEN PLAQUE (TAVERN SIGN / NOTICE BOARD & BRANDED TEXT)      */
+/* -------------------------------------------------------------------------- */
+
+.hf-surface-wooden-plaque {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.hf-surface-wooden-plaque .hf-leaf-single {
+  position: relative;
+  flex: 1;
+  background-color: var(--hf-surface-bg);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 104px,
+      rgba(0, 0, 0, 0.34) 105px,
+      rgba(255, 255, 255, 0.06) 107px
+    ),
+    var(--hf-texture-image);
+  border: 10px ridge var(--hf-cover-border);
+  border-radius: 8px;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.72),
+    inset 0 0 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hf-surface-wooden-plaque .hf-page-inner {
+  margin: 12px;
+  border: 2px solid var(--hf-border-color);
+  padding: 28px 34px 38px;
+}
+
+/* Iron Corner Rivets */
+.hf-plaque-rivet {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8c8c8c, #2b2b2b 70%, #121212);
+  border: 1px solid #141414;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hf-rivet-tl { top: 22px; left: 22px; }
+.hf-rivet-tr { top: 22px; right: 22px; }
+.hf-rivet-bl { bottom: 22px; left: 22px; }
+.hf-rivet-br { bottom: 22px; right: 22px; }
+
+/* Branded / Painted Wood Typography Effect */
+.hf-layout-wooden-plaque .hf-page-content,
+.hf-layout-wooden-plaque .hf-chapter-title,
+.hf-layout-wooden-plaque .hf-inscription-header,
+.hf-layout-wooden-plaque .hf-inscription-footer {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.65),
+    0 0 4px rgba(24, 11, 2, 0.35);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Page-Turn Navigation Buttons & Turn Animation                             */
+/* -------------------------------------------------------------------------- */
+
+.hf-page-turn-btn {
+  position: absolute;
+  bottom: 18px;
+  z-index: 25;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  appearance: none;
+  background: rgba(28, 20, 14, 0.72);
+  border: 1px solid rgba(224, 192, 138, 0.45);
+  color: #f4e6ce;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
+  transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.hf-page-turn-btn:hover:not([disabled]) {
+  background: rgba(139, 58, 34, 0.9);
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.hf-page-turn-btn[disabled] {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.hf-turn-prev {
+  left: 26px;
+}
+
+.hf-turn-next {
+  right: 26px;
+}
+
+@keyframes hfPageTurnNext {
+  0% { opacity: 0.55; transform: perspective(1200px) rotateY(-4deg); }
+  100% { opacity: 1; transform: perspective(1200px) rotateY(0deg); }
+}
+
+@keyframes hfPageTurnPrev {
+  0% { opacity: 0.55; transform: perspective(1200px) rotateY(4deg); }
+  100% { opacity: 1; transform: perspective(1200px) rotateY(0deg); }
+}
+
+.hf-turning-next .hf-page-leaf {
+  animation: hfPageTurnNext 0.32s ease-out;
+}
+
+.hf-turning-prev .hf-page-leaf {
+  animation: hfPageTurnPrev 0.32s ease-out;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  GM Standard Editing Mode Workspace                                        */
+/* -------------------------------------------------------------------------- */
+
+.hf-mode-edit {
+  background: #1d1b18;
+  border: 1px solid #4a3f31;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  color: #eae2d3;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.92rem;
+  overflow: hidden;
+}
+
+.hf-mode-edit .hf-floating-header {
+  position: relative;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  padding: 0 14px;
+  background: #141210;
+  border-bottom: 1px solid #3a3126;
+}
+
+.hf-mode-edit .hf-header-controls {
+  opacity: 1;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.hf-editor-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  height: calc(100% - 44px);
+  overflow: hidden;
+}
+
+.hf-editor-sidebar {
+  background: #171512;
+  border-right: 1px solid #352d23;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.hf-editor-journal-name label,
+.hf-form-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #b8a992;
+  margin-bottom: 4px;
+}
+
+.hf-editor-workspace input[type="text"],
+.hf-editor-workspace textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #25221d;
+  border: 1px solid #473d30;
+  border-radius: 5px;
+  color: #f2eadc;
+  padding: 7px 10px;
+  font-size: 0.9rem;
+}
+
+.hf-editor-workspace textarea {
+  font-family: "Courier New", Courier, monospace;
+  line-height: 1.45;
+  resize: vertical;
+  flex: 1;
+}
+
+.hf-editor-pages-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  color: #cbbba2;
+  padding-top: 6px;
+  border-top: 1px solid #2e271f;
+}
+
+.hf-editor-add-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.hf-editor-page-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hf-editor-page-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #221f1a;
+  border: 1px solid #332c23;
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+
+.hf-editor-page-item.active {
+  background: #33281b;
+  border-color: #a67c37;
+}
+
+.hf-editor-page-select {
+  flex: 1;
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: #efe5d4;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.hf-editor-page-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hf-editor-page-item-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.hf-icon-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: #a89984;
+  padding: 3px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.hf-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.hf-icon-btn.hf-danger:hover {
+  background: rgba(200, 45, 45, 0.25);
+  color: #ff7b7b;
+}
+
+.hf-editor-main {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.hf-editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.hf-editor-top-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.hf-flex-grow {
+  flex: 1;
+}
+
+.hf-editor-show-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 8px;
+  cursor: pointer;
+}
+
+.hf-editor-textarea-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.hf-file-picker-row {
+  display: flex;
+  gap: 8px;
+}
+
+.hf-editor-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid #352d23;
+}
+
+.hf-empty-state,
+.hf-empty-handout {
+  margin: auto;
+  text-align: center;
+  padding: 2em;
+  opacity: 0.8;
+}
+
+.hf-empty-state i {
+  font-size: 2.5rem;
+  color: #a67c37;
+  margin-bottom: 0.5em;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Shared Buttons & HandoutForgeConfigDialog (ApplicationV2)                 */
+/* -------------------------------------------------------------------------- */
+
+.hf-btn {
+  appearance: none;
+  background: #2f2921;
+  border: 1px solid #574a38;
+  color: #f0e5d1;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hf-btn:hover {
+  background: #3f362b;
+  border-color: #8c7353;
+}
+
+.hf-btn-sm {
+  padding: 3px 8px;
+  font-size: 0.76rem;
+}
+
+.hf-btn-primary {
+  background: #7c4a1e;
+  border-color: #b57c43;
+  color: #ffffff;
+}
+
+.hf-btn-primary:hover {
+  background: #965a25;
+  border-color: #d49859;
+}
+
+.handout-forge-config-dialog .hf-config-dialog-body {
+  padding: 8px 12px 12px;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.hf-config-fieldset {
+  border: 1px solid rgba(150, 130, 100, 0.35);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+
+.hf-config-fieldset legend {
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hf-config-form .form-group {
+  margin-bottom: 10px;
+}
+
+.hf-config-form .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.hf-color-fields {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hf-config-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid rgba(150, 130, 100, 0.3);
+}
+
+.hf-config-actions {
+  display: flex;
+  gap: 8px;
+}

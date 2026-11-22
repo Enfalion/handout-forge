@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160">
+  <defs>
+    <filter id="wood-fibers" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.14" numOctaves="4" seed="42" result="grain"/>
+      <feColorMatrix type="matrix" in="grain"
+        values="0.22 0 0 0 0.25
+                0.14 0 0 0 0.15
+                0.06 0 0 0 0.07
+                0    0 0 0.24 0"/>
+    </filter>
+  </defs>
+  <rect width="320" height="160" filter="url(#wood-fibers)"/>
+  <line x1="0" y1="53" x2="320" y2="53" stroke="#000000" stroke-opacity="0.18" stroke-width="1.5"/>
+  <line x1="0" y1="107" x2="320" y2="107" stroke="#000000" stroke-opacity="0.18" stroke-width="1.5"/>
+</svg>

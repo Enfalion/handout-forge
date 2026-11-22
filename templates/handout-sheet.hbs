@@ -1,0 +1,444 @@
+<div class="hf-sheet-root {{#if isEditMode}}hf-mode-edit{{else}}hf-mode-handout{{/if}} {{#if isGM}}hf-user-gm{{else}}hf-user-player{{/if}} {{#if unrollClass}}{{unrollClass}}{{/if}}"
+     data-layout="{{config.layout}}"
+     data-theme="{{config.theme}}"
+     data-pagination="{{config.paginationMode}}">
+
+  <!-- Floating Unobtrusive Header Controls (Frameless in Handout View, Full Bar in Edit Mode) -->
+  <header class="hf-floating-header">
+    <div class="hf-header-drag-handle" title="{{journalName}}">
+      {{#if isEditMode}}
+        <i class="fa-solid fa-feather-pointed"></i>
+        <span class="hf-header-title">{{journalName}}</span>
+      {{/if}}
+    </div>
+
+    <div class="hf-header-controls">
+      {{#if isGM}}
+        <button type="button"
+                class="hf-ctrl-btn hf-ctrl-show-players"
+                data-action="showPlayers"
+                title="{{localize 'HANDOUT_FORGE.Header.ShowPlayers'}}">
+          <i class="fa-solid fa-eye"></i>
+          <span class="hf-ctrl-label">{{localize "HANDOUT_FORGE.Header.ShowPlayers"}}</span>
+        </button>
+
+        <button type="button"
+                class="hf-ctrl-btn hf-ctrl-config"
+                data-action="openConfig"
+                title="{{localize 'HANDOUT_FORGE.Header.Configure'}}">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+
+        <button type="button"
+                class="hf-ctrl-btn hf-ctrl-edit-toggle {{#if isEditMode}}active{{/if}}"
+                data-action="toggleEditMode"
+                title="{{#if isEditMode}}{{localize 'HANDOUT_FORGE.Header.ToggleView'}}{{else}}{{localize 'HANDOUT_FORGE.Header.ToggleEdit'}}{{/if}}">
+          {{#if isEditMode}}
+            <i class="fa-solid fa-book-open"></i>
+            <span class="hf-ctrl-label">{{localize "HANDOUT_FORGE.Header.ToggleView"}}</span>
+          {{else}}
+            <i class="fa-solid fa-pen-to-square"></i>
+          {{/if}}
+        </button>
+      {{/if}}
+
+      <button type="button"
+              class="hf-ctrl-btn hf-ctrl-close"
+              data-action="closeSheet"
+              title="{{localize 'HANDOUT_FORGE.Header.Close'}}">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </header>
+
+  {{#if isEditMode}}
+    <!-- ================================================================== -->
+    <!-- GM STANDARD EDITING MODE                                           -->
+    <!-- ================================================================== -->
+    <div class="hf-editor-workspace">
+      <aside class="hf-editor-sidebar">
+        <div class="hf-editor-journal-name">
+          <label for="hf-edit-journal-title">{{localize "HANDOUT_FORGE.Editor.JournalTitle"}}</label>
+          <input type="text"
+                 id="hf-edit-journal-title"
+                 class="hf-input-journal-title"
+                 name="journalName"
+                 value="{{journalName}}">
+        </div>
+
+        <div class="hf-editor-pages-header">
+          <span>{{localize "HANDOUT_FORGE.Editor.Pages"}} ({{rawPages.length}})</span>
+          <div class="hf-editor-add-actions">
+            <button type="button" class="hf-btn hf-btn-sm" data-action="createTextPage" title="{{localize 'HANDOUT_FORGE.Editor.AddTextPage'}}">
+              <i class="fa-solid fa-plus"></i> <i class="fa-solid fa-file-lines"></i>
+            </button>
+            <button type="button" class="hf-btn hf-btn-sm" data-action="createImagePage" title="{{localize 'HANDOUT_FORGE.Editor.AddImagePage'}}">
+              <i class="fa-solid fa-plus"></i> <i class="fa-solid fa-image"></i>
+            </button>
+          </div>
+        </div>
+
+        <ol class="hf-editor-page-list">
+          {{#each rawPages}}
+            <li class="hf-editor-page-item {{#if this.isSelected}}active{{/if}}" data-page-id="{{this.id}}">
+              <button type="button" class="hf-editor-page-select" data-action="selectEditPage" data-page-id="{{this.id}}">
+                <i class="fa-solid {{#if this.isImage}}fa-image{{else}}fa-file-lines{{/if}}"></i>
+                <span class="hf-editor-page-name">{{this.name}}</span>
+              </button>
+              <div class="hf-editor-page-item-actions">
+                <button type="button" class="hf-icon-btn" data-action="movePageUp" data-page-id="{{this.id}}" title="{{localize 'HANDOUT_FORGE.Editor.MoveUp'}}">
+                  <i class="fa-solid fa-chevron-up"></i>
+                </button>
+                <button type="button" class="hf-icon-btn" data-action="movePageDown" data-page-id="{{this.id}}" title="{{localize 'HANDOUT_FORGE.Editor.MoveDown'}}">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <button type="button" class="hf-icon-btn hf-danger" data-action="deletePage" data-page-id="{{this.id}}" title="{{localize 'HANDOUT_FORGE.Editor.DeletePage'}}">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </li>
+          {{/each}}
+        </ol>
+      </aside>
+
+      <main class="hf-editor-main">
+        {{#if activeEditPage}}
+          <div class="hf-editor-form" data-page-id="{{activeEditPage.id}}">
+            <div class="hf-editor-top-row">
+              <div class="hf-form-field hf-flex-grow">
+                <label>{{localize "HANDOUT_FORGE.Editor.PageTitle"}}</label>
+                <input type="text" name="editPageName" value="{{activeEditPage.name}}">
+              </div>
+              <label class="checkbox hf-editor-show-title">
+                <input type="checkbox" name="editPageShowTitle" {{#if activeEditPage.showTitle}}checked{{/if}}>
+                <span>{{localize "HANDOUT_FORGE.Editor.ShowPageTitle"}}</span>
+              </label>
+            </div>
+
+            {{#if activeEditPage.isImage}}
+              <div class="hf-form-field">
+                <label>{{localize "HANDOUT_FORGE.Editor.ImageSource"}}</label>
+                <div class="hf-file-picker-row">
+                  <input type="text" name="editPageSrc" value="{{activeEditPage.src}}">
+                  <button type="button" class="hf-btn" data-action="browseEditImage" title="{{localize 'HANDOUT_FORGE.Editor.BrowseImage'}}">
+                    <i class="fa-solid fa-folder-open"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="hf-form-field">
+                <label>{{localize "HANDOUT_FORGE.Editor.ImageCaption"}}</label>
+                <input type="text" name="editPageCaption" value="{{activeEditPage.caption}}">
+              </div>
+            {{else}}
+              <div class="hf-form-field hf-editor-textarea-group">
+                <label>{{localize "HANDOUT_FORGE.Editor.PageContent"}}</label>
+                <textarea name="editPageContent" rows="16">{{activeEditPage.rawContent}}</textarea>
+              </div>
+            {{/if}}
+
+            <div class="hf-editor-bottom-bar">
+              <button type="button" class="hf-btn hf-btn-secondary" data-action="openNativePageEditor" data-page-id="{{activeEditPage.id}}">
+                <i class="fa-solid fa-up-right-from-square"></i> {{localize "HANDOUT_FORGE.Editor.OpenNativeEditor"}}
+              </button>
+              <button type="button" class="hf-btn hf-btn-primary" data-action="saveEditPage" data-page-id="{{activeEditPage.id}}">
+                <i class="fa-solid fa-floppy-disk"></i> {{localize "HANDOUT_FORGE.Editor.SavePage"}}
+              </button>
+            </div>
+          </div>
+        {{else}}
+          <div class="hf-empty-state">
+            <i class="fa-solid fa-book-open-reader"></i>
+            <h3>{{localize "HANDOUT_FORGE.Editor.EmptyJournal"}}</h3>
+            <p>{{localize "HANDOUT_FORGE.Editor.EmptyJournalHint"}}</p>
+            <button type="button" class="hf-btn hf-btn-primary" data-action="createTextPage">
+              <i class="fa-solid fa-plus"></i> {{localize "HANDOUT_FORGE.Editor.AddTextPage"}}
+            </button>
+          </div>
+        {{/if}}
+      </main>
+    </div>
+
+  {{else}}
+    <!-- ================================================================== -->
+    <!-- ATMOSPHERIC HANDOUT VIEW (All 6 Presentation Formats)              -->
+    <!-- ================================================================== -->
+    <div class="hf-handout-stage journal-entry-pages">
+
+      {{#if isScrollLayout}}
+        <!-- 4. SCROLL PRESENTATION FORMAT -->
+        <div class="hf-scroll-frame">
+          <div class="hf-scroll-roller hf-scroll-roller-top">
+            <span class="hf-roller-finial hf-finial-left"></span>
+            <span class="hf-roller-rod"></span>
+            <span class="hf-roller-finial hf-finial-right"></span>
+          </div>
+
+          <div class="hf-scroll-body">
+            {{#if config.headerText}}
+              <div class="hf-inscription-header">{{config.headerText}}</div>
+            {{/if}}
+
+            <div class="hf-scroll-content-flow">
+              {{#if hasPages}}
+                {{#each rawPages}}
+                  <article class="hf-scroll-section journal-entry-page" data-page-id="{{this.id}}">
+                    {{#if ../canEditPages}}
+                      <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{this.id}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                      </button>
+                    {{/if}}
+                    {{#if this.showTitle}}
+                      <header class="hf-chapter-header">
+                        <h2 class="hf-chapter-title">{{this.name}}</h2>
+                      </header>
+                    {{/if}}
+                    <div class="hf-page-content journal-page-content">
+                      {{{this.enrichedHtml}}}
+                    </div>
+                  </article>
+                {{/each}}
+              {{else}}
+                <div class="hf-empty-handout">
+                  <p>{{localize "HANDOUT_FORGE.Editor.EmptyJournal"}}</p>
+                </div>
+              {{/if}}
+            </div>
+
+            {{#if (or config.footerText config.showWaxSeal)}}
+              <footer class="hf-handout-footer">
+                {{#if config.footerText}}
+                  <div class="hf-inscription-footer">{{config.footerText}}</div>
+                {{/if}}
+                {{#if config.showWaxSeal}}
+                  <div class="hf-wax-seal" aria-hidden="true"></div>
+                {{/if}}
+              </footer>
+            {{/if}}
+          </div>
+
+          <div class="hf-scroll-roller hf-scroll-roller-bottom">
+            <span class="hf-roller-finial hf-finial-left"></span>
+            <span class="hf-roller-rod"></span>
+            <span class="hf-roller-finial hf-finial-right"></span>
+          </div>
+        </div>
+
+      {{else if isDoubleBookLayout}}
+        <!-- 1. BOOK (DOUBLE-PAGE SPREAD) PRESENTATION FORMAT -->
+        <div class="hf-book-cover hf-book-double-cover">
+          <div class="hf-book-spread" data-spread-index="{{currentPageIndex}}">
+            <!-- Left Leaf (Verso) -->
+            <div class="hf-page-leaf hf-leaf-left" data-leaf-index="{{leftLeaf.index}}">
+              <div class="hf-page-inner">
+                {{#if leftLeaf}}
+                  {{#if leftLeaf.isToc}}
+                    <div class="hf-toc-container">
+                      <h1 class="hf-book-main-title">{{journalName}}</h1>
+                      <div class="hf-ornament-rule"></div>
+                      <h3 class="hf-toc-heading">{{localize "HANDOUT_FORGE.Navigation.Contents"}}</h3>
+                      <ol class="hf-toc-list">
+                        {{#each tocEntries}}
+                          <li class="hf-toc-item">
+                            <button type="button" class="hf-toc-link" data-action="goToLeaf" data-leaf-index="{{this.targetLeafIndex}}">
+                              <span class="hf-toc-title">{{this.title}}</span>
+                              <span class="hf-toc-dots"></span>
+                              {{#if this.pageNumber}}
+                                <span class="hf-toc-num">{{this.pageNumber}}</span>
+                              {{/if}}
+                            </button>
+                          </li>
+                        {{/each}}
+                      </ol>
+                    </div>
+                  {{else}}
+                    <article class="hf-leaf-article journal-entry-page" data-page-id="{{leftLeaf.pageId}}">
+                      {{#if (and canEditPages leftLeaf.isFirstChunk)}}
+                        <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{leftLeaf.pageId}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
+                          <i class="fa-solid fa-feather-pointed"></i>
+                        </button>
+                      {{/if}}
+                      {{#if hasTocLeaf}}
+                        <button type="button" class="hf-back-to-toc" data-action="goToLeaf" data-leaf-index="0" title="{{localize 'HANDOUT_FORGE.Navigation.BackToToc'}}">
+                          <i class="fa-solid fa-list-ul"></i>
+                        </button>
+                      {{/if}}
+                      <div class="hf-page-content journal-page-content">
+                        {{{leftLeaf.html}}}
+                      </div>
+                    </article>
+                  {{/if}}
+                  {{#if leftLeaf.folioNumber}}
+                    <div class="hf-folio hf-folio-left">{{leftLeaf.folioNumber}}</div>
+                  {{/if}}
+                {{/if}}
+              </div>
+            </div>
+
+            <!-- Center Spine Binding -->
+            <div class="hf-book-spine" aria-hidden="true"></div>
+
+            <!-- Right Leaf (Recto) -->
+            <div class="hf-page-leaf hf-leaf-right" data-leaf-index="{{rightLeaf.index}}">
+              <div class="hf-page-inner">
+                {{#if rightLeaf}}
+                  {{#if rightLeaf.isToc}}
+                    <div class="hf-toc-container">
+                      <h1 class="hf-book-main-title">{{journalName}}</h1>
+                      <div class="hf-ornament-rule"></div>
+                      <h3 class="hf-toc-heading">{{localize "HANDOUT_FORGE.Navigation.Contents"}}</h3>
+                      <ol class="hf-toc-list">
+                        {{#each tocEntries}}
+                          <li class="hf-toc-item">
+                            <button type="button" class="hf-toc-link" data-action="goToLeaf" data-leaf-index="{{this.targetLeafIndex}}">
+                              <span class="hf-toc-title">{{this.title}}</span>
+                              <span class="hf-toc-dots"></span>
+                              {{#if this.pageNumber}}
+                                <span class="hf-toc-num">{{this.pageNumber}}</span>
+                              {{/if}}
+                            </button>
+                          </li>
+                        {{/each}}
+                      </ol>
+                    </div>
+                  {{else}}
+                    <article class="hf-leaf-article journal-entry-page" data-page-id="{{rightLeaf.pageId}}">
+                      {{#if (and canEditPages rightLeaf.isFirstChunk)}}
+                        <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{rightLeaf.pageId}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
+                          <i class="fa-solid fa-feather-pointed"></i>
+                        </button>
+                      {{/if}}
+                      {{#if hasTocLeaf}}
+                        <button type="button" class="hf-back-to-toc" data-action="goToLeaf" data-leaf-index="0" title="{{localize 'HANDOUT_FORGE.Navigation.BackToToc'}}">
+                          <i class="fa-solid fa-list-ul"></i>
+                        </button>
+                      {{/if}}
+                      <div class="hf-page-content journal-page-content">
+                        {{{rightLeaf.html}}}
+                      </div>
+                    </article>
+                  {{/if}}
+                  {{#if rightLeaf.folioNumber}}
+                    <div class="hf-folio hf-folio-right">{{rightLeaf.folioNumber}}</div>
+                  {{/if}}
+                {{/if}}
+              </div>
+            </div>
+          </div>
+
+          <!-- Book Page-Turn Navigation Controls -->
+          {{#if showNavigation}}
+            <button type="button"
+                    class="hf-page-turn-btn hf-turn-prev"
+                    data-action="prevPage"
+                    {{#unless canGoPrev}}disabled{{/unless}}
+                    title="{{localize 'HANDOUT_FORGE.Navigation.PrevPage'}}">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button"
+                    class="hf-page-turn-btn hf-turn-next"
+                    data-action="nextPage"
+                    {{#unless canGoNext}}disabled{{/unless}}
+                    title="{{localize 'HANDOUT_FORGE.Navigation.NextPage'}}">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          {{/if}}
+        </div>
+
+      {{else}}
+        <!-- 2. BOOK (SINGLE-PAGE), 3. LETTER, 5. STONE TABLET, 6. WOODEN PLAQUE -->
+        <div class="hf-single-surface-frame hf-surface-{{config.layout}}">
+          {{#if isWoodenPlaque}}
+            <span class="hf-plaque-rivet hf-rivet-tl"></span>
+            <span class="hf-plaque-rivet hf-rivet-tr"></span>
+            <span class="hf-plaque-rivet hf-rivet-bl"></span>
+            <span class="hf-plaque-rivet hf-rivet-br"></span>
+          {{/if}}
+
+          <div class="hf-page-leaf hf-leaf-single" data-leaf-index="{{currentLeaf.index}}">
+            <div class="hf-page-inner">
+              {{#if config.headerText}}
+                <div class="hf-inscription-header">{{config.headerText}}</div>
+              {{/if}}
+
+              {{#if currentLeaf}}
+                {{#if currentLeaf.isToc}}
+                  <div class="hf-toc-container">
+                    <h1 class="hf-book-main-title">{{journalName}}</h1>
+                    <div class="hf-ornament-rule"></div>
+                    <h3 class="hf-toc-heading">{{localize "HANDOUT_FORGE.Navigation.Contents"}}</h3>
+                    <ol class="hf-toc-list">
+                      {{#each tocEntries}}
+                        <li class="hf-toc-item">
+                          <button type="button" class="hf-toc-link" data-action="goToLeaf" data-leaf-index="{{this.targetLeafIndex}}">
+                            <span class="hf-toc-title">{{this.title}}</span>
+                            <span class="hf-toc-dots"></span>
+                            {{#if this.pageNumber}}
+                              <span class="hf-toc-num">{{this.pageNumber}}</span>
+                            {{/if}}
+                          </button>
+                        </li>
+                      {{/each}}
+                    </ol>
+                  </div>
+                {{else}}
+                  <article class="hf-leaf-article journal-entry-page" data-page-id="{{currentLeaf.pageId}}">
+                    {{#if (and canEditPages currentLeaf.isFirstChunk)}}
+                      <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{currentLeaf.pageId}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                      </button>
+                    {{/if}}
+                    {{#if hasTocLeaf}}
+                      <button type="button" class="hf-back-to-toc" data-action="goToLeaf" data-leaf-index="0" title="{{localize 'HANDOUT_FORGE.Navigation.BackToToc'}}">
+                        <i class="fa-solid fa-list-ul"></i>
+                      </button>
+                    {{/if}}
+                    <div class="hf-page-content journal-page-content">
+                      {{{currentLeaf.html}}}
+                    </div>
+                  </article>
+                {{/if}}
+              {{else}}
+                <div class="hf-empty-handout">
+                  <p>{{localize "HANDOUT_FORGE.Editor.EmptyJournal"}}</p>
+                </div>
+              {{/if}}
+
+              {{#if (or config.footerText showLetterWaxSeal)}}
+                <footer class="hf-handout-footer">
+                  {{#if config.footerText}}
+                    <div class="hf-inscription-footer">{{config.footerText}}</div>
+                  {{/if}}
+                  {{#if showLetterWaxSeal}}
+                    <div class="hf-wax-seal" aria-hidden="true"></div>
+                  {{/if}}
+                </footer>
+              {{/if}}
+
+              {{#if currentLeaf.folioNumber}}
+                <div class="hf-folio hf-folio-center">{{currentLeaf.folioNumber}}</div>
+              {{/if}}
+            </div>
+          </div>
+
+          {{#if showNavigation}}
+            <button type="button"
+                    class="hf-page-turn-btn hf-turn-prev"
+                    data-action="prevPage"
+                    {{#unless canGoPrev}}disabled{{/unless}}
+                    title="{{localize 'HANDOUT_FORGE.Navigation.PrevPage'}}">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button"
+                    class="hf-page-turn-btn hf-turn-next"
+                    data-action="nextPage"
+                    {{#unless canGoNext}}disabled{{/unless}}
+                    title="{{localize 'HANDOUT_FORGE.Navigation.NextPage'}}">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          {{/if}}
+        </div>
+      {{/if}}
+
+    </div>
+  {{/if}}
+</div>

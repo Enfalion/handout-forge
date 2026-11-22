@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <radialGradient id="wax-outer" cx="38%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#c92e2e"/>
+      <stop offset="55%" stop-color="#8b1818"/>
+      <stop offset="100%" stop-color="#4e0a0a"/>
+    </radialGradient>
+    <radialGradient id="wax-inner" cx="60%" cy="62%" r="60%">
+      <stop offset="0%" stop-color="#a52020"/>
+      <stop offset="75%" stop-color="#751212"/>
+      <stop offset="100%" stop-color="#3f0808"/>
+    </radialGradient>
+  </defs>
+  <!-- Ribbon tails -->
+  <path d="M36 68 L22 93 L32 89 L38 95 L45 72 Z" fill="#5e1111" opacity="0.88"/>
+  <path d="M60 68 L74 93 L64 89 L58 95 L51 72 Z" fill="#470b0b" opacity="0.88"/>
+  <!-- Irregular wax rim -->
+  <path d="M48 8 C61 7, 73 12, 81 22 C89 33, 90 47, 86 60 C82 72, 71 83, 59 86 C46 89, 32 87, 21 79 C11 71, 7 58, 9 44 C10 30, 18 17, 30 11 C36 8, 42 8, 48 8 Z"
+        fill="url(#wax-outer)" stroke="#380606" stroke-width="1.5"/>
+  <!-- Inner stamped ring -->
+  <circle cx="48" cy="47" r="27" fill="url(#wax-inner)" stroke="#d84a4a" stroke-opacity="0.45" stroke-width="1.8"/>
+  <circle cx="48" cy="47" r="23" fill="none" stroke="#300404" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <!-- Embossed crest (compass star / quill motif) -->
+  <polygon points="48,28 52,42 66,47 52,52 48,66 44,52 30,47 44,42"
+           fill="#b93232" stroke="#530b0b" stroke-width="1.2"/>
+  <circle cx="48" cy="47" r="4" fill="#d95353"/>
+</svg>

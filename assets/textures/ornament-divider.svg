@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="24" viewBox="0 0 320 24">
+  <g fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.72">
+    <line x1="12" y1="12" x2="128" y2="12"/>
+    <line x1="192" y1="12" x2="308" y2="12"/>
+    <path d="M128 12 C138 5, 146 5, 152 12 C146 19, 138 19, 128 12 Z"/>
+    <path d="M192 12 C182 5, 174 5, 168 12 C174 19, 182 19, 192 12 Z"/>
+    <polygon points="160,5 166,12 160,19 154,12" fill="currentColor"/>
+  </g>
+</svg>

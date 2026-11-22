@@ -1,0 +1,143 @@
+{
+  "HANDOUT_FORGE": {
+    "SheetLabel": "Handout Forge (Atmosphärisches Handout)",
+    "Title": "Handout Forge",
+    "Header": {
+      "Configure": "Handout konfigurieren",
+      "ToggleEdit": "In den Bearbeitungsmodus wechseln",
+      "ToggleView": "Zur Handout-Ansicht wechseln",
+      "ShowPlayers": "Spielern zeigen",
+      "Close": "Handout schließen",
+      "TableOfContents": "Inhaltsverzeichnis",
+      "EditPage": "Seite bearbeiten"
+    },
+    "Navigation": {
+      "PrevPage": "Vorherige Seite",
+      "NextPage": "Nächste Seite",
+      "BackToToc": "Zurück zum Inhaltsverzeichnis",
+      "Contents": "Inhalt",
+      "PageIndicator": "Seite {current} von {total}",
+      "SpreadIndicator": "Seiten {left}–{right} von {total}"
+    },
+    "Editor": {
+      "JournalTitle": "Tagebuch-Titel",
+      "Pages": "Seiten",
+      "AddTextPage": "Textseite hinzufügen",
+      "AddImagePage": "Bildseite hinzufügen",
+      "NewPageName": "Neue Seite {number}",
+      "PageTitle": "Seitentitel",
+      "ShowPageTitle": "Seitentitel im Handout anzeigen",
+      "PageType": "Seitentyp",
+      "PageContent": "Seiteninhalt (HTML / Enricher)",
+      "ImageSource": "Bildpfad / URL",
+      "ImageCaption": "Bildunterschrift",
+      "BrowseImage": "Dateien durchsuchen",
+      "SavePage": "Seitenänderungen speichern",
+      "OpenNativeEditor": "Nativen ProseMirror-Editor öffnen",
+      "MoveUp": "Seite nach oben verschieben",
+      "MoveDown": "Seite nach unten verschieben",
+      "DeletePage": "Seite löschen",
+      "DeletePageConfirmTitle": "Tagebuchseite löschen",
+      "DeletePageConfirmContent": "Möchtest du „{name}“ wirklich dauerhaft löschen?",
+      "EmptyJournal": "Dieses Handout enthält noch keine Seiten.",
+      "EmptyJournalHint": "Wechsle in den Bearbeitungsmodus oder füge eine Seite hinzu, um dein Handout zu gestalten.",
+      "SavedNotification": "Seite „{name}“ wurde gespeichert."
+    },
+    "Config": {
+      "DialogTitle": "Handout-Konfiguration: {name}",
+      "SectionAppearance": "Layout & Visueller Stil",
+      "SectionTypography": "Typografie & Farben",
+      "SectionBehavior": "Seitenumbruch & Audio",
+      "SectionDetails": "Formatdetails & Verzierungen",
+      "Layout": "Präsentationsformat (Layout)",
+      "LayoutHint": "Wähle die physische Darstellungsform dieses Handouts.",
+      "Theme": "Thema & Texturvariante",
+      "ThemeHint": "Wähle Oberflächenmaterial, Farbpalette und Rahmung.",
+      "FontFamily": "Schriftart",
+      "FontFamilyHint": "Typografischer Stil für Fließtext und Überschriften dieses Handouts.",
+      "FontSize": "Schriftgröße",
+      "FontSizeHint": "Basis-Textgröße für die Darstellung auf den Seiten.",
+      "TextColor": "Eigene Textfarbe",
+      "TextColorHint": "Überschreibt die Standard-Tinten- oder Gravurfarbe des Themas.",
+      "UseThemeColor": "Standardfarbe des Themas verwenden",
+      "PaginationMode": "Seitenumbruch-Modus",
+      "PaginationModeHint": "Dynamisch verteilt den Text automatisch auf Buchseiten; Manuell entspricht 1 Tagebuchseite = 1 Handout-Seite.",
+      "SoundPreset": "Audio-Feedback-Voreinstellung",
+      "SoundPresetHint": "Materialklang beim Öffnen, Schließen und Umblättern.",
+      "ShowToc": "Inhaltsverzeichnis anzeigen",
+      "ShowTocHint": "Zeigt auf der ersten Seite mehrseitiger Bücher ein interaktives Inhaltsverzeichnis an.",
+      "ShowPageNumbers": "Seitenzahlen anzeigen",
+      "ShowPageNumbersHint": "Zeigt Seitenzahlen am unteren Rand der Buchseiten an.",
+      "ShowWaxSeal": "Dekoratives Wachssiegel anzeigen",
+      "ShowWaxSealHint": "Zeigt ein geprägtes rotes Wachssiegel am unteren Rand von Briefen und Pergamenten.",
+      "UnrollAnimation": "Entroll-Animation beim Öffnen",
+      "UnrollAnimationHint": "Spielt beim Öffnen einer Schriftrolle eine sanfte Entroll-Animation ab.",
+      "HeaderText": "Kopfzeile / Datumszeile",
+      "HeaderTextPlaceholder": "z. B. Tiefwasser, 14. Ches ...",
+      "HeaderTextHint": "Optionale Inschrift oder Datumsangabe am oberen Rand von Briefen, Schrifttafeln oder Schildern.",
+      "FooterText": "Fußzeile / Signatur",
+      "FooterTextPlaceholder": "z. B. Hochachtungsvoll, Fürst Neverember",
+      "FooterTextHint": "Optionale Unterschrift oder Siegelinschrift am unteren Rand.",
+      "LivePreview": "Live-Vorschau der Änderungen",
+      "Save": "Konfiguration speichern",
+      "Reset": "Auf Standard zurücksetzen",
+      "Cancel": "Abbrechen"
+    },
+    "Layouts": {
+      "book-double": "Buch (Doppelseitige Ansicht)",
+      "book-single": "Buch (Einzelseite / Tagebuch)",
+      "letter": "Brief / Pergamentblatt",
+      "scroll": "Schriftrolle (Mit Holz-/Metallrollen)",
+      "stone-tablet": "Steintafel (Gemeißelte Gravur)",
+      "wooden-plaque": "Holzschild (Tavernenschild / Anschlagbrett)"
+    },
+    "Themes": {
+      "classic-parchment": "Klassisches gealtertes Pergament",
+      "light-vellum": "Königliches Elfenbein-Velin",
+      "dark-grimoire": "Schwarzes Arkanes Grimoire",
+      "crimson-tome": "Karmesinroter Lederband",
+      "weathered-scroll": "Sonnengebleichter Papyrus",
+      "ancient-granite": "Uralter gemeißelter Granit",
+      "sandstone-relic": "Wüsten-Sandsteinrelikt",
+      "obsidian-monolith": "Vulkanischer Obsidian-Monolith",
+      "tavern-oak": "Gebrannte Taverneneiche",
+      "weathered-pine": "Verwittertes Treibholz-Kiefernholz"
+    },
+    "Fonts": {
+      "theme-default": "Standard des Themas",
+      "serif-classic": "Klassische Buch-Antiqua (Palatino / Antiqua)",
+      "serif-editorial": "Chronik-Serife (Georgia / Times)",
+      "handwritten": "Handschriftliche Briefschrift",
+      "gothic-medieval": "Mittelalterliche Inschrift (Cinzel / Unzial)",
+      "chiseled-runic": "Monumentale Meißelschrift",
+      "typewriter": "Mechanische Schreibmaschine / Register",
+      "sans-clean": "Klare moderne Serifenlose"
+    },
+    "FontSizes": {
+      "small": "Klein (90 %)",
+      "medium": "Mittel (100 %)",
+      "large": "Groß (120 %)",
+      "xlarge": "Sehr groß (140 %)"
+    },
+    "PaginationModes": {
+      "auto": "Dynamischer Seitenumbruch (Automatischer Textfluss)",
+      "manual": "Manueller Seitenumbruch (1 Tagebuchseite = 1 Seite)"
+    },
+    "SoundPresets": {
+      "auto": "Automatisch (Passend zum Format)",
+      "paper": "Papier- & Pergamentrascheln",
+      "stone": "Schweres Steinreiben & Schaben",
+      "wood": "Holzknarren & dumpfer Schlag",
+      "off": "Aus (Stumm)"
+    },
+    "Settings": {
+      "EnableSoundsName": "Handout-Klänge aktivieren",
+      "EnableSoundsHint": "Spielt passende Materialklänge beim Öffnen, Schließen und Umblättern in Handout Forge ab.",
+      "SoundVolumeName": "Handout-Lautstärke",
+      "SoundVolumeHint": "Client-Lautstärke (0.0 bis 1.0) für das Öffnen, Schließen und Umblättern von Handouts.",
+      "DefaultScaleName": "Handout-Fensterskalierung (%)",
+      "DefaultScaleHint": "Relative Skalierung der Handout Forge-Fenster im Sichtbereich (70 % bis 100 %).",
+      "ShownToPlayersNotification": "„{name}“ wird allen Spielern gezeigt."
+    }
+  }
+}

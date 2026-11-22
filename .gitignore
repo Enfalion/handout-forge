@@ -1,0 +1,15 @@
+# Reference analysis directory (never commit or push)
+refs/
+BUILD_INSTRUCTIONS.md
+
+# Dependencies & Build artifacts
+node_modules/
+*.zip
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
