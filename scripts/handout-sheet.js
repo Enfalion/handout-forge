@@ -310,6 +310,19 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
         ? "hf-unroll-animate"
         : "";
 
+    const isFolioCentered = config.pageNumberPosition === "center";
+    const folioAlignClass = isFolioCentered ? "hf-folio-align-center" : "hf-folio-align-edge";
+    const useNewspaperColumns = Boolean(
+      layout.id === "newspaper" && config.newspaperColumns && config.paginationMode !== "auto"
+    );
+
+    const datapadSourceLabel = config.headerText?.trim() || this.document?.name || "LOG_ENTRY";
+    const datapadFileSlug = datapadSourceLabel
+      .toUpperCase()
+      .replace(/[^A-Z0-9._-]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 32) || "DATAPAD_01";
+
     return {
       journalId: this.document?.id,
       journalName: this.document?.name || "",
@@ -331,12 +344,21 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
       canGoPrev,
       canGoNext,
       showNavigation,
+      isFolioCentered,
+      folioAlignClass,
+      showInscriptionHeader: Boolean(
+        config.headerText && layout.id !== "newspaper" && layout.id !== "datapad"
+      ),
       isDoubleBookLayout: layout.id === "book-double",
       isSingleBookLayout: layout.id === "book-single",
       isLetterLayout: layout.id === "letter",
       isScrollLayout: layout.id === "scroll",
       isStoneTablet: layout.id === "stone-tablet",
       isWoodenPlaque: layout.id === "wooden-plaque",
+      isNewspaperLayout: layout.id === "newspaper",
+      isDatapadLayout: layout.id === "datapad",
+      useNewspaperColumns,
+      datapadFileSlug,
       showLetterWaxSeal: Boolean(layout.supports.waxSeal && config.showWaxSeal),
       unrollClass,
     };

@@ -9,8 +9,8 @@ import { MODULE_ID, getLayout, getTheme } from "./themes.js";
 
 /**
  * Default per-journal configuration values.
- * Note: when `theme` or `paginationMode` is null/empty on a fresh journal, it resolves
- * dynamically to the selected layout's default theme or default pagination mode.
+ * Note: when `showTitle` is null on a fresh journal, it resolves dynamically to the
+ * active layout's `defaultShowTitle` (true for books/newspapers, false for letters/scrolls/tablets/datapads).
  */
 export const DEFAULT_HANDOUT_FLAGS = Object.freeze({
   layout: "book-double",
@@ -19,11 +19,16 @@ export const DEFAULT_HANDOUT_FLAGS = Object.freeze({
   fontSize: "medium",
   textColor: "",
   paginationMode: "auto",
+  pageNumberPosition: "edge",
   soundPreset: "auto",
+  showTitle: null,
   showToc: true,
   showPageNumbers: true,
   showWaxSeal: true,
   unrollAnimation: true,
+  newspaperColumns: true,
+  customTexture: "",
+  customCoverTexture: "",
   headerText: "",
   footerText: "",
 });
@@ -46,6 +51,16 @@ export function getHandoutFlags(journal) {
       ? raw.paginationMode
       : layout.defaultPagination || DEFAULT_HANDOUT_FLAGS.paginationMode;
 
+  const pageNumberPosition =
+    raw.pageNumberPosition === "center" || raw.pageNumberPosition === "edge"
+      ? raw.pageNumberPosition
+      : DEFAULT_HANDOUT_FLAGS.pageNumberPosition;
+
+  const showTitle =
+    typeof raw.showTitle === "boolean"
+      ? raw.showTitle
+      : Boolean(layout.defaultShowTitle);
+
   return {
     layout: layout.id,
     theme: theme.id,
@@ -53,7 +68,9 @@ export function getHandoutFlags(journal) {
     fontSize: raw.fontSize ?? DEFAULT_HANDOUT_FLAGS.fontSize,
     textColor: typeof raw.textColor === "string" ? raw.textColor : DEFAULT_HANDOUT_FLAGS.textColor,
     paginationMode: layout.supports.autoPagination ? paginationMode : "manual",
+    pageNumberPosition,
     soundPreset: raw.soundPreset ?? DEFAULT_HANDOUT_FLAGS.soundPreset,
+    showTitle,
     showToc: typeof raw.showToc === "boolean" ? raw.showToc : DEFAULT_HANDOUT_FLAGS.showToc,
     showPageNumbers:
       typeof raw.showPageNumbers === "boolean"
@@ -65,6 +82,18 @@ export function getHandoutFlags(journal) {
       typeof raw.unrollAnimation === "boolean"
         ? raw.unrollAnimation
         : DEFAULT_HANDOUT_FLAGS.unrollAnimation,
+    newspaperColumns:
+      typeof raw.newspaperColumns === "boolean"
+        ? raw.newspaperColumns
+        : DEFAULT_HANDOUT_FLAGS.newspaperColumns,
+    customTexture:
+      typeof raw.customTexture === "string"
+        ? raw.customTexture.trim()
+        : DEFAULT_HANDOUT_FLAGS.customTexture,
+    customCoverTexture:
+      typeof raw.customCoverTexture === "string"
+        ? raw.customCoverTexture.trim()
+        : DEFAULT_HANDOUT_FLAGS.customCoverTexture,
     headerText: typeof raw.headerText === "string" ? raw.headerText : DEFAULT_HANDOUT_FLAGS.headerText,
     footerText: typeof raw.footerText === "string" ? raw.footerText : DEFAULT_HANDOUT_FLAGS.footerText,
   };

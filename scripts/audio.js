@@ -148,7 +148,7 @@ function getAudioContext() {
 
 /**
  * Synthesize a subtle, realistic material sound effect using Web Audio API.
- * @param {"paper"|"stone"|"wood"} material
+ * @param {"paper"|"stone"|"wood"|"digital"} material
  * @param {"open"|"turn"|"close"} action
  * @param {number} volume  0.0 to 1.0
  */
@@ -244,5 +244,44 @@ function synthesizeMaterialSound(material, action, volume) {
 
     osc.start(now);
     osc.stop(now + duration);
+  } else if (material === "digital") {
+    // Subtle sci-fi UI chime / datapad micro-click
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = action === "turn" ? "sine" : "triangle";
+
+    if (action === "open") {
+      const duration = 0.14;
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + duration);
+      env.gain.setValueAtTime(0.005, now);
+      env.gain.linearRampToValueAtTime(0.55, now + 0.025);
+      env.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + duration);
+    } else if (action === "close") {
+      const duration = 0.12;
+      osc.frequency.setValueAtTime(640, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + duration);
+      env.gain.setValueAtTime(0.5, now);
+      env.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + duration);
+    } else {
+      // Crisp micro-click for page/file switch
+      const duration = 0.055;
+      osc.frequency.setValueAtTime(1020, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + duration);
+      env.gain.setValueAtTime(0.45, now);
+      env.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
   }
 }

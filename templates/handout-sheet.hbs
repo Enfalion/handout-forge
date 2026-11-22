@@ -1,4 +1,4 @@
-<div class="hf-sheet-root {{#if isEditMode}}hf-mode-edit{{else}}hf-mode-handout{{/if}} {{#if isGM}}hf-user-gm{{else}}hf-user-player{{/if}} {{#if unrollClass}}{{unrollClass}}{{/if}}"
+<div class="hf-sheet-root {{#if isEditMode}}hf-mode-edit{{else}}hf-mode-handout{{/if}} {{#if isGM}}hf-user-gm{{else}}hf-user-player{{/if}} {{#if unrollClass}}{{unrollClass}}{{/if}} {{folioAlignClass}}"
      data-layout="{{config.layout}}"
      data-theme="{{config.theme}}"
      data-pagination="{{config.paginationMode}}">
@@ -160,7 +160,7 @@
 
   {{else}}
     <!-- ================================================================== -->
-    <!-- ATMOSPHERIC HANDOUT VIEW (All 6 Presentation Formats)              -->
+    <!-- ATMOSPHERIC HANDOUT VIEW (All 8 Presentation Formats)              -->
     <!-- ================================================================== -->
     <div class="hf-handout-stage journal-entry-pages">
 
@@ -187,7 +187,7 @@
                         <i class="fa-solid fa-feather-pointed"></i>
                       </button>
                     {{/if}}
-                    {{#if this.showTitle}}
+                    {{#if (and ../config.showTitle this.showTitle)}}
                       <header class="hf-chapter-header">
                         <h2 class="hf-chapter-title">{{this.name}}</h2>
                       </header>
@@ -205,7 +205,7 @@
             </div>
 
             {{#if (or config.footerText config.showWaxSeal)}}
-              <footer class="hf-handout-footer">
+              <footer class="hf-letter-footer hf-handout-footer">
                 {{#if config.footerText}}
                   <div class="hf-inscription-footer">{{config.footerText}}</div>
                 {{/if}}
@@ -233,8 +233,10 @@
                 {{#if leftLeaf}}
                   {{#if leftLeaf.isToc}}
                     <div class="hf-toc-container">
-                      <h1 class="hf-book-main-title">{{journalName}}</h1>
-                      <div class="hf-ornament-rule"></div>
+                      {{#if config.showTitle}}
+                        <h1 class="hf-book-main-title">{{journalName}}</h1>
+                        <div class="hf-ornament-rule"></div>
+                      {{/if}}
                       <h3 class="hf-toc-heading">{{localize "HANDOUT_FORGE.Navigation.Contents"}}</h3>
                       <ol class="hf-toc-list">
                         {{#each tocEntries}}
@@ -267,11 +269,11 @@
                       </div>
                     </article>
                   {{/if}}
-                  {{#if leftLeaf.folioNumber}}
-                    <div class="hf-folio hf-folio-left">{{leftLeaf.folioNumber}}</div>
-                  {{/if}}
                 {{/if}}
               </div>
+              {{#if leftLeaf.folioNumber}}
+                <div class="hf-folio {{#if isFolioCentered}}hf-folio-center{{else}}hf-folio-left{{/if}}">{{leftLeaf.folioNumber}}</div>
+              {{/if}}
             </div>
 
             <!-- Center Spine Binding -->
@@ -283,8 +285,10 @@
                 {{#if rightLeaf}}
                   {{#if rightLeaf.isToc}}
                     <div class="hf-toc-container">
-                      <h1 class="hf-book-main-title">{{journalName}}</h1>
-                      <div class="hf-ornament-rule"></div>
+                      {{#if config.showTitle}}
+                        <h1 class="hf-book-main-title">{{journalName}}</h1>
+                        <div class="hf-ornament-rule"></div>
+                      {{/if}}
                       <h3 class="hf-toc-heading">{{localize "HANDOUT_FORGE.Navigation.Contents"}}</h3>
                       <ol class="hf-toc-list">
                         {{#each tocEntries}}
@@ -317,11 +321,11 @@
                       </div>
                     </article>
                   {{/if}}
-                  {{#if rightLeaf.folioNumber}}
-                    <div class="hf-folio hf-folio-right">{{rightLeaf.folioNumber}}</div>
-                  {{/if}}
                 {{/if}}
               </div>
+              {{#if rightLeaf.folioNumber}}
+                <div class="hf-folio {{#if isFolioCentered}}hf-folio-center{{else}}hf-folio-right{{/if}}">{{rightLeaf.folioNumber}}</div>
+              {{/if}}
             </div>
           </div>
 
@@ -345,7 +349,7 @@
         </div>
 
       {{else}}
-        <!-- 2. BOOK (SINGLE-PAGE), 3. LETTER, 5. STONE TABLET, 6. WOODEN PLAQUE -->
+        <!-- 2. BOOK (SINGLE), 3. LETTER, 5. STONE TABLET, 6. WOODEN PLAQUE, 7. NEWSPAPER, 8. DATAPAD -->
         <div class="hf-single-surface-frame hf-surface-{{config.layout}}">
           {{#if isWoodenPlaque}}
             <span class="hf-plaque-rivet hf-rivet-tl"></span>
@@ -355,16 +359,48 @@
           {{/if}}
 
           <div class="hf-page-leaf hf-leaf-single" data-leaf-index="{{currentLeaf.index}}">
+            {{#if isDatapadLayout}}
+              <!-- Minimal Sci-Fi Terminal / Datapad Status Bar -->
+              <div class="hf-datapad-statusbar">
+                <span class="hf-datapad-status-left">
+                  <span class="hf-datapad-led" aria-hidden="true"></span>
+                  <span class="hf-datapad-tag">{{localize "HANDOUT_FORGE.Datapad.StatusOnline"}}</span>
+                  <span class="hf-datapad-sep">|</span>
+                  <span class="hf-datapad-file">{{localize "HANDOUT_FORGE.Datapad.FilePrefix"}}{{datapadFileSlug}}</span>
+                </span>
+                <span class="hf-datapad-status-right">
+                  <span class="hf-datapad-badge">{{localize "HANDOUT_FORGE.Datapad.Encrypted"}}</span>
+                  <i class="fa-solid fa-signal" aria-hidden="true"></i>
+                  <i class="fa-solid fa-battery-three-quarters" aria-hidden="true"></i>
+                </span>
+              </div>
+            {{/if}}
+
             <div class="hf-page-inner">
-              {{#if config.headerText}}
+              {{#if isNewspaperLayout}}
+                <!-- Vintage Broadsheet Masthead -->
+                <header class="hf-newspaper-masthead">
+                  {{#if config.showTitle}}
+                    <h1 class="hf-newspaper-banner">{{journalName}}</h1>
+                  {{/if}}
+                  <div class="hf-newspaper-edition-bar">
+                    <span>{{#if config.headerText}}{{config.headerText}}{{else}}{{localize "HANDOUT_FORGE.Newspaper.DefaultEdition"}}{{/if}}</span>
+                    {{#if currentLeaf.folioNumber}}
+                      <span class="hf-newspaper-edition-page">No. {{currentLeaf.folioNumber}}</span>
+                    {{/if}}
+                  </div>
+                </header>
+              {{else if showInscriptionHeader}}
                 <div class="hf-inscription-header">{{config.headerText}}</div>
               {{/if}}
 
               {{#if currentLeaf}}
                 {{#if currentLeaf.isToc}}
                   <div class="hf-toc-container">
-                    <h1 class="hf-book-main-title">{{journalName}}</h1>
-                    <div class="hf-ornament-rule"></div>
+                    {{#if config.showTitle}}
+                      <h1 class="hf-book-main-title">{{journalName}}</h1>
+                      <div class="hf-ornament-rule"></div>
+                    {{/if}}
                     <h3 class="hf-toc-heading">{{localize "HANDOUT_FORGE.Navigation.Contents"}}</h3>
                     <ol class="hf-toc-list">
                       {{#each tocEntries}}
@@ -381,7 +417,7 @@
                     </ol>
                   </div>
                 {{else}}
-                  <article class="hf-leaf-article journal-entry-page" data-page-id="{{currentLeaf.pageId}}">
+                  <article class="hf-leaf-article {{#if isNewspaperLayout}}hf-newspaper-article{{/if}} journal-entry-page" data-page-id="{{currentLeaf.pageId}}">
                     {{#if (and canEditPages currentLeaf.isFirstChunk)}}
                       <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{currentLeaf.pageId}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
                         <i class="fa-solid fa-feather-pointed"></i>
@@ -392,7 +428,7 @@
                         <i class="fa-solid fa-list-ul"></i>
                       </button>
                     {{/if}}
-                    <div class="hf-page-content journal-page-content">
+                    <div class="hf-page-content {{#if useNewspaperColumns}}hf-newspaper-columns{{/if}} journal-page-content">
                       {{{currentLeaf.html}}}
                     </div>
                   </article>
@@ -404,7 +440,7 @@
               {{/if}}
 
               {{#if (or config.footerText showLetterWaxSeal)}}
-                <footer class="hf-handout-footer">
+                <footer class="hf-letter-footer hf-handout-footer">
                   {{#if config.footerText}}
                     <div class="hf-inscription-footer">{{config.footerText}}</div>
                   {{/if}}
@@ -413,11 +449,11 @@
                   {{/if}}
                 </footer>
               {{/if}}
-
-              {{#if currentLeaf.folioNumber}}
-                <div class="hf-folio hf-folio-center">{{currentLeaf.folioNumber}}</div>
-              {{/if}}
             </div>
+
+            {{#if currentLeaf.folioNumber}}
+              <div class="hf-folio {{#if isFolioCentered}}hf-folio-center{{else}}hf-folio-edge{{/if}}">{{currentLeaf.folioNumber}}</div>
+            {{/if}}
           </div>
 
           {{#if showNavigation}}

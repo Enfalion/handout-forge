@@ -77,6 +77,20 @@ export const PAGINATION_MODES = Object.freeze({
 });
 
 /**
+ * Page number alignment definitions.
+ */
+export const PAGE_NUMBER_POSITIONS = Object.freeze({
+  edge: {
+    id: "edge",
+    label: "HANDOUT_FORGE.PageNumberPositions.edge",
+  },
+  center: {
+    id: "center",
+    label: "HANDOUT_FORGE.PageNumberPositions.center",
+  },
+});
+
+/**
  * Register a presentation layout.
  * @param {object} layout
  * @param {string} layout.id
@@ -85,6 +99,7 @@ export const PAGINATION_MODES = Object.freeze({
  * @param {boolean} layout.isBook               True if book page/leaf rendering applies
  * @param {number} layout.pagesPerSpread        1 for single-page layouts, 2 for double-page spread
  * @param {"auto"|"manual"} layout.defaultPagination
+ * @param {boolean} layout.defaultShowTitle     Default state of the per-journal showTitle toggle
  * @param {string} layout.defaultTheme
  * @param {string} layout.defaultSound
  * @param {number} layout.baseWidth             Base window width in px at 100% scale
@@ -97,6 +112,7 @@ export function registerLayout(layout) {
     isBook: false,
     pagesPerSpread: 1,
     defaultPagination: "manual",
+    defaultShowTitle: false,
     defaultTheme: "classic-parchment",
     defaultSound: "paper",
     baseWidth: 740,
@@ -108,6 +124,8 @@ export function registerLayout(layout) {
       unrollAnimation: false,
       headerFooter: true,
       autoPagination: true,
+      newspaperColumns: false,
+      datapadStatus: false,
     },
     ...layout,
   });
@@ -151,7 +169,7 @@ export function registerFont(font) {
  * @param {object} preset
  * @param {string} preset.id
  * @param {string} preset.label
- * @param {string|null} preset.material         "paper" | "stone" | "wood" | null
+ * @param {string|null} preset.material         "paper" | "stone" | "wood" | "digital" | "off" | null
  */
 export function registerSoundPreset(preset) {
   if (!preset?.id) throw new Error(`${MODULE_ID} | Sound preset requires an "id" property.`);
@@ -159,7 +177,7 @@ export function registerSoundPreset(preset) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Built-In Presentation Layouts (Section 4.A)                               */
+/*  Built-In Presentation Layouts                                             */
 /* -------------------------------------------------------------------------- */
 
 registerLayout({
@@ -169,6 +187,7 @@ registerLayout({
   isBook: true,
   pagesPerSpread: 2,
   defaultPagination: "auto",
+  defaultShowTitle: true,
   defaultTheme: "classic-parchment",
   defaultSound: "paper",
   baseWidth: 1180,
@@ -180,6 +199,8 @@ registerLayout({
     unrollAnimation: false,
     headerFooter: false,
     autoPagination: true,
+    newspaperColumns: false,
+    datapadStatus: false,
   },
 });
 
@@ -190,6 +211,7 @@ registerLayout({
   isBook: true,
   pagesPerSpread: 1,
   defaultPagination: "auto",
+  defaultShowTitle: true,
   defaultTheme: "classic-parchment",
   defaultSound: "paper",
   baseWidth: 680,
@@ -201,6 +223,8 @@ registerLayout({
     unrollAnimation: false,
     headerFooter: false,
     autoPagination: true,
+    newspaperColumns: false,
+    datapadStatus: false,
   },
 });
 
@@ -211,6 +235,7 @@ registerLayout({
   isBook: false,
   pagesPerSpread: 1,
   defaultPagination: "manual",
+  defaultShowTitle: false,
   defaultTheme: "classic-parchment",
   defaultSound: "paper",
   baseWidth: 720,
@@ -222,6 +247,8 @@ registerLayout({
     unrollAnimation: false,
     headerFooter: true,
     autoPagination: true,
+    newspaperColumns: false,
+    datapadStatus: false,
   },
 });
 
@@ -232,6 +259,7 @@ registerLayout({
   isBook: false,
   pagesPerSpread: 1,
   defaultPagination: "manual",
+  defaultShowTitle: false,
   defaultTheme: "weathered-scroll",
   defaultSound: "paper",
   baseWidth: 740,
@@ -243,6 +271,8 @@ registerLayout({
     unrollAnimation: true,
     headerFooter: true,
     autoPagination: false,
+    newspaperColumns: false,
+    datapadStatus: false,
   },
 });
 
@@ -253,6 +283,7 @@ registerLayout({
   isBook: false,
   pagesPerSpread: 1,
   defaultPagination: "manual",
+  defaultShowTitle: false,
   defaultTheme: "ancient-granite",
   defaultSound: "stone",
   baseWidth: 740,
@@ -264,6 +295,8 @@ registerLayout({
     unrollAnimation: false,
     headerFooter: true,
     autoPagination: true,
+    newspaperColumns: false,
+    datapadStatus: false,
   },
 });
 
@@ -274,6 +307,7 @@ registerLayout({
   isBook: false,
   pagesPerSpread: 1,
   defaultPagination: "manual",
+  defaultShowTitle: false,
   defaultTheme: "tavern-oak",
   defaultSound: "wood",
   baseWidth: 760,
@@ -285,6 +319,56 @@ registerLayout({
     unrollAnimation: false,
     headerFooter: true,
     autoPagination: true,
+    newspaperColumns: false,
+    datapadStatus: false,
+  },
+});
+
+registerLayout({
+  id: "newspaper",
+  label: "HANDOUT_FORGE.Layouts.newspaper",
+  icon: "fa-solid fa-newspaper",
+  isBook: false,
+  pagesPerSpread: 1,
+  defaultPagination: "manual",
+  defaultShowTitle: true,
+  defaultTheme: "vintage-broadsheet",
+  defaultSound: "paper",
+  baseWidth: 860,
+  baseHeight: 880,
+  supports: {
+    toc: false,
+    pageNumbers: true,
+    waxSeal: false,
+    unrollAnimation: false,
+    headerFooter: true,
+    autoPagination: true,
+    newspaperColumns: true,
+    datapadStatus: false,
+  },
+});
+
+registerLayout({
+  id: "datapad",
+  label: "HANDOUT_FORGE.Layouts.datapad",
+  icon: "fa-solid fa-tablet-screen-button",
+  isBook: false,
+  pagesPerSpread: 1,
+  defaultPagination: "manual",
+  defaultShowTitle: false,
+  defaultTheme: "cyberpunk-cyan",
+  defaultSound: "digital",
+  baseWidth: 820,
+  baseHeight: 820,
+  supports: {
+    toc: false,
+    pageNumbers: true,
+    waxSeal: false,
+    unrollAnimation: false,
+    headerFooter: true,
+    autoPagination: true,
+    newspaperColumns: false,
+    datapadStatus: true,
   },
 });
 
@@ -308,7 +392,7 @@ registerTheme({
     "--hf-heading-color": "#522312",
     "--hf-accent-color": "#8b3a22",
     "--hf-border-color": "rgba(92, 61, 34, 0.38)",
-    "--hf-texture-image": "url('../assets/textures/parchment-noise.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/parchment-noise.svg")`,
   },
 });
 
@@ -317,7 +401,7 @@ registerTheme({
   label: "HANDOUT_FORGE.Themes.light-vellum",
   defaultTextColor: "#26221e",
   defaultFont: "serif-editorial",
-  recommendedLayouts: ["book-double", "book-single", "letter"],
+  recommendedLayouts: ["book-double", "book-single", "letter", "newspaper"],
   cssVars: {
     "--hf-surface-bg": "#faf6ec",
     "--hf-surface-bg-alt": "#f1ead8",
@@ -328,7 +412,7 @@ registerTheme({
     "--hf-heading-color": "#1e2f42",
     "--hf-accent-color": "#8c6d32",
     "--hf-border-color": "rgba(74, 65, 48, 0.3)",
-    "--hf-texture-image": "url('../assets/textures/parchment-noise.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/parchment-noise.svg")`,
   },
 });
 
@@ -348,7 +432,7 @@ registerTheme({
     "--hf-heading-color": "#e8c97a",
     "--hf-accent-color": "#b48ead",
     "--hf-border-color": "rgba(180, 142, 173, 0.35)",
-    "--hf-texture-image": "url('../assets/textures/parchment-noise.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/parchment-noise.svg")`,
   },
 });
 
@@ -368,7 +452,7 @@ registerTheme({
     "--hf-heading-color": "#6e1717",
     "--hf-accent-color": "#8f2020",
     "--hf-border-color": "rgba(110, 23, 23, 0.35)",
-    "--hf-texture-image": "url('../assets/textures/parchment-noise.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/parchment-noise.svg")`,
   },
 });
 
@@ -388,7 +472,7 @@ registerTheme({
     "--hf-heading-color": "#593115",
     "--hf-accent-color": "#82491d",
     "--hf-border-color": "rgba(98, 67, 33, 0.42)",
-    "--hf-texture-image": "url('../assets/textures/parchment-noise.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/parchment-noise.svg")`,
   },
 });
 
@@ -408,7 +492,7 @@ registerTheme({
     "--hf-heading-color": "#e6e1d6",
     "--hf-accent-color": "#a8a296",
     "--hf-border-color": "rgba(25, 24, 22, 0.65)",
-    "--hf-texture-image": "url('../assets/textures/stone-grain.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/stone-grain.svg")`,
   },
 });
 
@@ -428,7 +512,7 @@ registerTheme({
     "--hf-heading-color": "#2e1d0f",
     "--hf-accent-color": "#6e4720",
     "--hf-border-color": "rgba(74, 49, 25, 0.5)",
-    "--hf-texture-image": "url('../assets/textures/stone-grain.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/stone-grain.svg")`,
   },
 });
 
@@ -448,7 +532,7 @@ registerTheme({
     "--hf-heading-color": "#c6f1f5",
     "--hf-accent-color": "#5fb3b8",
     "--hf-border-color": "rgba(95, 179, 184, 0.4)",
-    "--hf-texture-image": "url('../assets/textures/stone-grain.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/stone-grain.svg")`,
   },
 });
 
@@ -468,7 +552,7 @@ registerTheme({
     "--hf-heading-color": "#ffe8bd",
     "--hf-accent-color": "#d9a75b",
     "--hf-border-color": "rgba(28, 15, 6, 0.72)",
-    "--hf-texture-image": "url('../assets/textures/wood-grain.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/wood-grain.svg")`,
   },
 });
 
@@ -488,7 +572,111 @@ registerTheme({
     "--hf-heading-color": "#1a120c",
     "--hf-accent-color": "#4f3621",
     "--hf-border-color": "rgba(56, 40, 24, 0.55)",
-    "--hf-texture-image": "url('../assets/textures/wood-grain.svg')",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/wood-grain.svg")`,
+  },
+});
+
+registerTheme({
+  id: "vintage-broadsheet",
+  label: "HANDOUT_FORGE.Themes.vintage-broadsheet",
+  defaultTextColor: "#24201c",
+  defaultFont: "serif-editorial",
+  recommendedLayouts: ["newspaper"],
+  cssVars: {
+    "--hf-surface-bg": "#e8e0cf",
+    "--hf-surface-bg-alt": "#dad0bc",
+    "--hf-surface-edge": "#b9ad96",
+    "--hf-cover-bg": "#38332c",
+    "--hf-cover-border": "#5e564a",
+    "--hf-text-color": "#24201c",
+    "--hf-heading-color": "#141210",
+    "--hf-accent-color": "#5c4d3c",
+    "--hf-border-color": "rgba(36, 32, 28, 0.48)",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/newsprint-grain.svg")`,
+  },
+});
+
+registerTheme({
+  id: "cyberpunk-cyan",
+  label: "HANDOUT_FORGE.Themes.cyberpunk-cyan",
+  defaultTextColor: "#b8f4ff",
+  defaultFont: "typewriter",
+  recommendedLayouts: ["datapad"],
+  cssVars: {
+    "--hf-surface-bg": "#08141f",
+    "--hf-surface-bg-alt": "#050d15",
+    "--hf-surface-edge": "#0099cc",
+    "--hf-cover-bg": "#151a22",
+    "--hf-cover-border": "#00d4ff",
+    "--hf-text-color": "#b8f4ff",
+    "--hf-heading-color": "#38e8ff",
+    "--hf-accent-color": "#00c8ff",
+    "--hf-border-color": "rgba(0, 212, 255, 0.38)",
+    "--hf-datapad-glow": "rgba(0, 212, 255, 0.32)",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/datapad-grid.svg")`,
+  },
+});
+
+registerTheme({
+  id: "terminal-amber",
+  label: "HANDOUT_FORGE.Themes.terminal-amber",
+  defaultTextColor: "#ffd28a",
+  defaultFont: "typewriter",
+  recommendedLayouts: ["datapad"],
+  cssVars: {
+    "--hf-surface-bg": "#140f08",
+    "--hf-surface-bg-alt": "#0d0904",
+    "--hf-surface-edge": "#b86b11",
+    "--hf-cover-bg": "#1d1914",
+    "--hf-cover-border": "#f0a030",
+    "--hf-text-color": "#ffd28a",
+    "--hf-heading-color": "#ffb742",
+    "--hf-accent-color": "#e89223",
+    "--hf-border-color": "rgba(240, 160, 48, 0.4)",
+    "--hf-datapad-glow": "rgba(240, 160, 48, 0.3)",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/datapad-grid.svg")`,
+  },
+});
+
+registerTheme({
+  id: "matrix-green",
+  label: "HANDOUT_FORGE.Themes.matrix-green",
+  defaultTextColor: "#a2ffba",
+  defaultFont: "typewriter",
+  recommendedLayouts: ["datapad"],
+  cssVars: {
+    "--hf-surface-bg": "#07140b",
+    "--hf-surface-bg-alt": "#040c06",
+    "--hf-surface-edge": "#1d9442",
+    "--hf-cover-bg": "#121a14",
+    "--hf-cover-border": "#33e668",
+    "--hf-text-color": "#a2ffba",
+    "--hf-heading-color": "#4cff82",
+    "--hf-accent-color": "#26d95c",
+    "--hf-border-color": "rgba(51, 230, 104, 0.38)",
+    "--hf-datapad-glow": "rgba(51, 230, 104, 0.3)",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/datapad-grid.svg")`,
+  },
+});
+
+registerTheme({
+  id: "neon-magenta",
+  label: "HANDOUT_FORGE.Themes.neon-magenta",
+  defaultTextColor: "#f4ddff",
+  defaultFont: "typewriter",
+  recommendedLayouts: ["datapad"],
+  cssVars: {
+    "--hf-surface-bg": "#15091a",
+    "--hf-surface-bg-alt": "#0e0512",
+    "--hf-surface-edge": "#b3246e",
+    "--hf-cover-bg": "#1b1321",
+    "--hf-cover-border": "#ff42a1",
+    "--hf-text-color": "#f4ddff",
+    "--hf-heading-color": "#ff6bb8",
+    "--hf-accent-color": "#ff3b9a",
+    "--hf-border-color": "rgba(255, 66, 161, 0.4)",
+    "--hf-datapad-glow": "rgba(255, 66, 161, 0.34)",
+    "--hf-texture-image": `url("modules/${MODULE_ID}/assets/textures/datapad-grid.svg")`,
   },
 });
 
@@ -573,6 +761,12 @@ registerSoundPreset({
 });
 
 registerSoundPreset({
+  id: "digital",
+  label: "HANDOUT_FORGE.SoundPresets.digital",
+  material: "digital",
+});
+
+registerSoundPreset({
   id: "off",
   label: "HANDOUT_FORGE.SoundPresets.off",
   material: "off",
@@ -600,7 +794,6 @@ export function getThemes() {
 
 export function getFont(id) {
   if (FONT_REGISTRY.has(id)) return FONT_REGISTRY.get(id);
-  // Support custom Foundry fonts defined in CONFIG.fontDefinitions
   if (id && globalThis.CONFIG?.fontDefinitions?.[id]) {
     return {
       id,
@@ -616,10 +809,10 @@ export function getFont(id) {
  */
 export function getFonts() {
   const list = Array.from(FONT_REGISTRY.values());
-  const existingCss = new Set(list.map((f) => f.id));
+  const existingIds = new Set(list.map((f) => f.id));
   const foundryFonts = Object.keys(globalThis.CONFIG?.fontDefinitions ?? {});
   for (const fontName of foundryFonts) {
-    if (!existingCss.has(fontName)) {
+    if (!existingIds.has(fontName)) {
       list.push({
         id: fontName,
         label: fontName,
@@ -640,7 +833,7 @@ export function getSoundPresets() {
 }
 
 /**
- * Resolve the effective audio material ("paper" | "stone" | "wood" | "off")
+ * Resolve the effective audio material ("paper" | "stone" | "wood" | "digital" | "off")
  * for a given layout ID and soundPreset ID.
  */
 export function resolveSoundMaterial(layoutId, soundPresetId = "auto") {
@@ -652,7 +845,22 @@ export function resolveSoundMaterial(layoutId, soundPresetId = "auto") {
 }
 
 /**
- * Apply layout, theme, typography, and custom color CSS variables to a sheet DOM element.
+ * Safely format a user-provided FilePicker path or image URL for use inside CSS `url("...")`.
+ * Rejects dangerous URI schemes (`javascript:`, `vbscript:`) and escapes quotes/backslashes.
+ * @param {string} rawPath
+ * @returns {string}
+ */
+export function sanitizeCssAssetUrl(rawPath) {
+  if (typeof rawPath !== "string") return "";
+  const trimmed = rawPath.trim();
+  if (!trimmed) return "";
+  if (/^(javascript|vbscript|data:text\/html):/i.test(trimmed)) return "";
+  return trimmed.replace(/\\/g, "/").replace(/"/g, "%22").replace(/\r|\n/g, "");
+}
+
+/**
+ * Apply layout, theme, custom texture assets, typography, and custom color CSS variables
+ * to a sheet DOM element.
  * @param {HTMLElement} element
  * @param {object} config
  */
@@ -668,22 +876,60 @@ export function applyHandoutThemeToElement(element, config) {
   );
   const fontSizeObj = getFontSize(config.fontSize);
 
-  // Clean previous layout & theme classes
+  // Clean previous layout, theme & font size classes
   for (const cls of [...element.classList]) {
-    if (cls.startsWith("hf-layout-") || cls.startsWith("hf-theme-") || cls.startsWith("hf-fontsize-")) {
+    if (
+      cls.startsWith("hf-layout-") ||
+      cls.startsWith("hf-theme-") ||
+      cls.startsWith("hf-fontsize-")
+    ) {
       element.classList.remove(cls);
     }
   }
 
-  element.classList.add(`hf-layout-${layout.id}`, `hf-theme-${theme.id}`, `hf-fontsize-${fontSizeObj.id}`);
+  element.classList.add(
+    `hf-layout-${layout.id}`,
+    `hf-theme-${theme.id}`,
+    `hf-fontsize-${fontSizeObj.id}`
+  );
+
+  // Reset optional theme glow before applying active theme variables
+  element.style.removeProperty("--hf-datapad-glow");
 
   // Apply theme CSS custom properties
   for (const [prop, val] of Object.entries(theme.cssVars || {})) {
     element.style.setProperty(prop, val);
   }
 
+  // Apply optional per-journal custom surface/page texture override
+  const safeCustomTexture = sanitizeCssAssetUrl(config.customTexture);
+  if (safeCustomTexture) {
+    element.style.setProperty("--hf-texture-image", `url("${safeCustomTexture}")`);
+    element.style.setProperty("--hf-texture-size", "cover");
+    element.style.setProperty("--hf-texture-repeat", "no-repeat");
+    element.style.setProperty("--hf-texture-position", "center");
+    element.classList.add("hf-has-custom-texture");
+  } else {
+    element.style.setProperty("--hf-texture-size", "auto");
+    element.style.setProperty("--hf-texture-repeat", "repeat");
+    element.style.setProperty("--hf-texture-position", "top left");
+    element.classList.remove("hf-has-custom-texture");
+  }
+
+  // Apply optional per-journal custom cover/frame texture override
+  const safeCoverTexture = sanitizeCssAssetUrl(config.customCoverTexture);
+  if (safeCoverTexture) {
+    element.style.setProperty("--hf-cover-image", `url("${safeCoverTexture}")`);
+    element.classList.add("hf-has-custom-cover");
+  } else {
+    element.style.setProperty("--hf-cover-image", "none");
+    element.classList.remove("hf-has-custom-cover");
+  }
+
   // Override text color if custom textColor is set
-  const effectiveTextColor = config.textColor?.trim() ? config.textColor.trim() : theme.defaultTextColor;
+  const effectiveTextColor = config.textColor?.trim()
+    ? config.textColor.trim()
+    : theme.defaultTextColor;
   element.style.setProperty("--hf-text-color", effectiveTextColor);
 
   // Apply font family & size

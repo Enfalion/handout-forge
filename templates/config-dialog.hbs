@@ -29,7 +29,64 @@
       </div>
     </fieldset>
 
-    <!-- Section 2: Typography & Colors -->
+    <!-- Section 2: Custom Background & Texture Assets (FilePicker) -->
+    <fieldset class="hf-config-fieldset">
+      <legend><i class="fa-solid fa-image"></i> {{localize "HANDOUT_FORGE.Config.SectionCustomAssets"}}</legend>
+
+      <div class="form-group">
+        <label for="hf-cfg-custom-texture">{{localize "HANDOUT_FORGE.Config.CustomTexture"}}</label>
+        <div class="form-fields hf-asset-picker-row">
+          <input type="text"
+                 id="hf-cfg-custom-texture"
+                 name="customTexture"
+                 value="{{config.customTexture}}"
+                 placeholder="{{localize 'HANDOUT_FORGE.Config.CustomTexturePlaceholder'}}">
+          <button type="button"
+                  class="hf-btn hf-btn-icon"
+                  data-action="browseTexture"
+                  data-target="customTexture"
+                  title="{{localize 'HANDOUT_FORGE.Config.BrowseAsset'}}">
+            <i class="fa-solid fa-file-import"></i>
+          </button>
+          <button type="button"
+                  class="hf-btn hf-btn-icon hf-btn-clear"
+                  data-action="clearTexture"
+                  data-target="customTexture"
+                  title="{{localize 'HANDOUT_FORGE.Config.ClearAsset'}}">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.CustomTextureHint"}}</p>
+      </div>
+
+      <div class="form-group">
+        <label for="hf-cfg-custom-cover">{{localize "HANDOUT_FORGE.Config.CustomCoverTexture"}}</label>
+        <div class="form-fields hf-asset-picker-row">
+          <input type="text"
+                 id="hf-cfg-custom-cover"
+                 name="customCoverTexture"
+                 value="{{config.customCoverTexture}}"
+                 placeholder="{{localize 'HANDOUT_FORGE.Config.CustomCoverTexturePlaceholder'}}">
+          <button type="button"
+                  class="hf-btn hf-btn-icon"
+                  data-action="browseTexture"
+                  data-target="customCoverTexture"
+                  title="{{localize 'HANDOUT_FORGE.Config.BrowseAsset'}}">
+            <i class="fa-solid fa-file-import"></i>
+          </button>
+          <button type="button"
+                  class="hf-btn hf-btn-icon hf-btn-clear"
+                  data-action="clearTexture"
+                  data-target="customCoverTexture"
+                  title="{{localize 'HANDOUT_FORGE.Config.ClearAsset'}}">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.CustomCoverTextureHint"}}</p>
+      </div>
+    </fieldset>
+
+    <!-- Section 3: Typography & Colors -->
     <fieldset class="hf-config-fieldset">
       <legend><i class="fa-solid fa-font"></i> {{localize "HANDOUT_FORGE.Config.SectionTypography"}}</legend>
 
@@ -70,7 +127,7 @@
       </div>
     </fieldset>
 
-    <!-- Section 3: Pagination & Audio -->
+    <!-- Section 4: Pagination & Audio -->
     <fieldset class="hf-config-fieldset">
       <legend><i class="fa-solid fa-book-open-reader"></i> {{localize "HANDOUT_FORGE.Config.SectionBehavior"}}</legend>
 
@@ -87,6 +144,18 @@
       </div>
 
       <div class="form-group">
+        <label for="hf-cfg-page-num-pos">{{localize "HANDOUT_FORGE.Config.PageNumberPosition"}}</label>
+        <div class="form-fields">
+          <select id="hf-cfg-page-num-pos" name="pageNumberPosition">
+            {{#each pageNumberPositions}}
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.localizedLabel}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.PageNumberPositionHint"}}</p>
+      </div>
+
+      <div class="form-group">
         <label for="hf-cfg-sound">{{localize "HANDOUT_FORGE.Config.SoundPreset"}}</label>
         <div class="form-fields">
           <select id="hf-cfg-sound" name="soundPreset">
@@ -99,9 +168,17 @@
       </div>
     </fieldset>
 
-    <!-- Section 4: Format Details & Flourishes -->
+    <!-- Section 5: Format Details & Flourishes -->
     <fieldset class="hf-config-fieldset">
       <legend><i class="fa-solid fa-scroll"></i> {{localize "HANDOUT_FORGE.Config.SectionDetails"}}</legend>
+
+      <div class="form-group hf-checkbox-row">
+        <label>{{localize "HANDOUT_FORGE.Config.ShowTitle"}}</label>
+        <div class="form-fields">
+          <input type="checkbox" name="showTitle" {{#if config.showTitle}}checked{{/if}}>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.ShowTitleHint"}}</p>
+      </div>
 
       <div class="form-group hf-checkbox-row">
         <label>{{localize "HANDOUT_FORGE.Config.ShowToc"}}</label>
@@ -133,6 +210,14 @@
           <input type="checkbox" name="unrollAnimation" {{#if config.unrollAnimation}}checked{{/if}}>
         </div>
         <p class="hint">{{localize "HANDOUT_FORGE.Config.UnrollAnimationHint"}}</p>
+      </div>
+
+      <div class="form-group hf-checkbox-row">
+        <label>{{localize "HANDOUT_FORGE.Config.NewspaperColumns"}}</label>
+        <div class="form-fields">
+          <input type="checkbox" name="newspaperColumns" {{#if config.newspaperColumns}}checked{{/if}}>
+        </div>
+        <p class="hint">{{localize "HANDOUT_FORGE.Config.NewspaperColumnsHint"}}</p>
       </div>
 
       <div class="form-group">

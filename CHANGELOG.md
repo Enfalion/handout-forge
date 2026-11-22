@@ -2,6 +2,22 @@
 
 All notable changes to **Handout Forge** are documented in this file.
 
+## [v1.1.0] - 2026-11-22
+
+### Added
+- **New Layout — Vintage Newspaper (`newspaper`):** Aged newsprint broadsheet styling (`assets/textures/newsprint-grain.svg`), masthead banner with double divider rules, classic drop-cap styling, and an optional responsive two-column layout (`newspaperColumns`) that handles headings (`column-span: all`), images, and scrolling cleanly without horizontal overflow.
+- **New Layout — Digital Tablet / Datapad (`datapad`):** Modern Sci-Fi & Cyberpunk terminal frame with subtle glass/scanline overlay, grid texture (`assets/textures/datapad-grid.svg`), minimal top metadata status bar (`SYS::ONLINE`, `FILE://`, `ENC-256`), and 4 built-in themes (*Cyberpunk Cyan*, *Terminal Amber*, *Matrix Green*, *Neon Magenta / Corporate*).
+- **Digital Audio Preset (`digital`):** Added sci-fi UI/terminal audio feedback (`open`, `turn`, `close`) with automatic discovery of custom `digital-*.ogg` files in `assets/sounds/` and a subtle Web Audio API chime/micro-click fallback.
+- **Custom Background & Cover Textures per Journal (FilePicker):** Added `customTexture` and `customCoverTexture` flags in `flags.handout-forge.*` with native Foundry FilePicker selection, live preview, and one-click clear/reset to theme defaults.
+- **Page Number Alignment Option (`pageNumberPosition`):** Choose between `edge` (inset safely beside prev/next navigation buttons) and `center` (centered at the bottom of each page).
+- **Show / Hide Handout Title Toggle (`showTitle`):** Per-journal toggle controlling whether the handout/page heading renders in Handout View, with layout-aware defaults (`true` for books and newspapers, `false` for letters, scrolls, tablets, plaques, and datapads).
+- **Full EN/DE Localization:** Added complete English (`lang/en.json`) and German (`lang/de.json`) translations for all new v1.1.0 options, themes, layouts, and UI elements.
+
+### Fixed
+- **Book Page Number Overlap:** Moved folio elements onto `.hf-page-leaf` and increased horizontal inset clearance (`74px`) so edge-aligned page numbers never hide behind or collide with the circular page-turn buttons.
+- **Dynamic Wax Seal Positioning on Letters:** Fixed `.hf-leaf-article` flex sizing (`height: auto`) and anchored `.hf-letter-footer` cleanly after the rendered body flow inside the scrollable parchment wrapper so the wax seal and signature always sit at the true bottom of short (3-line) or long (multi-page) letters without floating over text or navigation arrows.
+- **Inline Theme SVG Texture Path Resolution:** Normalized inline theme CSS custom property SVG URLs to `modules/handout-forge/assets/textures/...` so default vector textures resolve consistently across all Foundry VTT setups.
+
 ## [v1.0.0] - 2026-11-22
 
 ### Added

@@ -3,13 +3,15 @@
  *
  * Built strictly on `foundry.applications.api.ApplicationV2` and
  * `foundry.applications.api.HandlebarsApplicationMixin`.
- * Provides live preview and persists all handout flags to `flags.handout-forge.*`.
+ * Provides live preview, native Foundry FilePicker custom texture pickers,
+ * and persists all handout flags to `flags.handout-forge.*`.
  */
 
 import {
   MODULE_ID,
   FONT_SIZES,
   PAGINATION_MODES,
+  PAGE_NUMBER_POSITIONS,
   getLayout,
   getLayouts,
   getTheme,
@@ -45,10 +47,12 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
       minimizable: false,
     },
     position: {
-      width: 520,
+      width: 540,
       height: "auto",
     },
     actions: {
+      browseTexture: HandoutForgeConfigDialog.#onBrowseTexture,
+      clearTexture: HandoutForgeConfigDialog.#onClearTexture,
       saveConfig: HandoutForgeConfigDialog.#onSaveConfig,
       resetDefaults: HandoutForgeConfigDialog.#onResetDefaults,
     },
@@ -103,6 +107,12 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
       selected: pm.id === config.paginationMode,
     }));
 
+    const pageNumberPositions = Object.values(PAGE_NUMBER_POSITIONS).map((pos) => ({
+      ...pos,
+      localizedLabel: loc(pos.label),
+      selected: pos.id === config.pageNumberPosition,
+    }));
+
     const soundPresets = getSoundPresets().map((sp) => ({
       ...sp,
       localizedLabel: loc(sp.label),
@@ -120,6 +130,7 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
       fonts,
       fontSizes,
       paginationModes,
+      pageNumberPositions,
       soundPresets,
       useThemeColor,
       pickerColor,
@@ -136,11 +147,13 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
     const layoutSelect = form.querySelector('select[name="layout"]');
     const themeSelect = form.querySelector('select[name="theme"]');
     const paginationSelect = form.querySelector('select[name="paginationMode"]');
+    const showTitleCheckbox = form.querySelector('input[name="showTitle"]');
     const useThemeColorCheckbox = form.querySelector('input[name="useThemeColor"]');
     const colorPicker = form.querySelector('input[name="textColorPicker"]');
     const livePreviewCheckbox = form.querySelector('input[name="livePreview"]');
 
-    // When the layout changes, automatically suggest the layout's default theme and pagination mode
+    // When the layout changes, automatically suggest the layout's default theme,
+    // pagination mode, and sensible showTitle default
     layoutSelect?.addEventListener("change", () => {
       const newLayout = getLayout(layoutSelect.value);
       if (themeSelect && newLayout.defaultTheme) {
@@ -148,6 +161,9 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
       }
       if (paginationSelect && newLayout.defaultPagination) {
         paginationSelect.value = newLayout.defaultPagination;
+      }
+      if (showTitleCheckbox) {
+        showTitleCheckbox.checked = Boolean(newLayout.defaultShowTitle);
       }
       if (useThemeColorCheckbox?.checked && colorPicker) {
         const recommendedTheme = getTheme(themeSelect?.value);
@@ -218,11 +234,16 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
       fontSize: raw.fontSize || "medium",
       textColor: useThemeColor ? "" : pickerVal,
       paginationMode: raw.paginationMode || "auto",
+      pageNumberPosition: raw.pageNumberPosition === "center" ? "center" : "edge",
       soundPreset: raw.soundPreset || "auto",
+      showTitle: Boolean(form.querySelector('input[name="showTitle"]')?.checked),
       showToc: Boolean(form.querySelector('input[name="showToc"]')?.checked),
       showPageNumbers: Boolean(form.querySelector('input[name="showPageNumbers"]')?.checked),
       showWaxSeal: Boolean(form.querySelector('input[name="showWaxSeal"]')?.checked),
       unrollAnimation: Boolean(form.querySelector('input[name="unrollAnimation"]')?.checked),
+      newspaperColumns: Boolean(form.querySelector('input[name="newspaperColumns"]')?.checked),
+      customTexture: String(raw.customTexture ?? "").trim(),
+      customCoverTexture: String(raw.customCoverTexture ?? "").trim(),
       headerText: String(raw.headerText ?? "").trim(),
       footerText: String(raw.footerText ?? "").trim(),
     };
@@ -237,6 +258,51 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
     const values = this.#readFormValues(form);
     this._draftConfig = values;
     this.sheet.applyLivePreview(values);
+  }
+
+  /**
+   * Action handler: Open Foundry's native FilePicker for a custom image texture field.
+   */
+  static async #onBrowseTexture(event, target) {
+    event.preventDefault();
+    const fieldName = target.dataset.target;
+    const form = this.element?.querySelector("form.hf-config-form");
+    const input = form?.querySelector(`input[name="${fieldName}"]`);
+    if (!input) return;
+
+    const FilePickerImpl =
+      foundry.applications?.apps?.FilePicker?.implementation ??
+      foundry.applications?.apps?.FilePicker ??
+      globalThis.FilePicker;
+    if (!FilePickerImpl) return;
+
+    const picker = new FilePickerImpl({
+      type: "image",
+      current: input.value || "",
+      callback: (path) => {
+        input.value = path;
+        if (this._livePreview && form) {
+          this.#triggerLivePreview(form);
+        }
+      },
+    });
+    await picker.browse();
+  }
+
+  /**
+   * Action handler: Clear a custom texture field back to the theme default.
+   */
+  static #onClearTexture(event, target) {
+    event.preventDefault();
+    const fieldName = target.dataset.target;
+    const form = this.element?.querySelector("form.hf-config-form");
+    const input = form?.querySelector(`input[name="${fieldName}"]`);
+    if (!input) return;
+
+    input.value = "";
+    if (this._livePreview && form) {
+      this.#triggerLivePreview(form);
+    }
   }
 
   /**

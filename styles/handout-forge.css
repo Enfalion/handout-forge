@@ -2,8 +2,10 @@
  * Handout Forge — Complete Stylesheet (Foundry VTT V13 & V14)
  *
  * Pure modern CSS (CSS Custom Properties, Grid, Flexbox, SVG textures, keyframe animations).
- * Covers all 6 presentation formats, 10 built-in themes, frameless player & GM views,
- * inline GM Edit Mode, and the ApplicationV2 configuration dialog.
+ * Covers all 8 presentation formats (Book Double, Book Single, Letter, Scroll, Stone Tablet,
+ * Wooden Plaque, Vintage Newspaper, Digital Datapad), 15 built-in themes, custom FilePicker
+ * texture/cover overrides, frameless player & GM views, inline GM Edit Mode, and the
+ * ApplicationV2 configuration dialog.
  */
 
 /* -------------------------------------------------------------------------- */
@@ -16,11 +18,16 @@
   --hf-surface-edge: #c6ab7b;
   --hf-cover-bg: #4a2c18;
   --hf-cover-border: #7a5230;
+  --hf-cover-image: none;
   --hf-text-color: #362517;
   --hf-heading-color: #522312;
   --hf-accent-color: #8b3a22;
   --hf-border-color: rgba(92, 61, 34, 0.38);
+  --hf-datapad-glow: rgba(0, 212, 255, 0.32);
   --hf-texture-image: url("../assets/textures/parchment-noise.svg");
+  --hf-texture-size: auto;
+  --hf-texture-repeat: repeat;
+  --hf-texture-position: top left;
   --hf-font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --hf-font-size: 1.05rem;
   --hf-line-height: 1.62;
@@ -116,7 +123,6 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* Subtle appearance in handout view until hovered */
 .hf-mode-handout .hf-header-controls {
   opacity: 0.42;
 }
@@ -126,7 +132,7 @@
   opacity: 1;
 }
 
-/* Player view: completely unobtrusive corner close button */
+/* Player view: unobtrusive corner close button */
 .hf-player-view .hf-header-controls {
   opacity: 0.18;
   background: rgba(15, 12, 10, 0.65);
@@ -308,11 +314,14 @@
   display: none !important;
 }
 
-/* Inline GM Page Edit & Back to TOC Buttons */
+/* Inline GM Page Edit & Back to TOC Buttons
+   IMPORTANT: height: auto + flex: 0 0 auto prevents overflowing body text from colliding
+   with a trailing .hf-letter-footer inside flex-column scrollable containers. */
 .hf-leaf-article,
 .hf-scroll-section {
   position: relative;
-  height: 100%;
+  flex: 0 0 auto;
+  height: auto;
 }
 
 .hf-inline-page-edit,
@@ -346,14 +355,14 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Table of Contents & Folio Numbers                                         */
+/*  Table of Contents & Folio Numbers (Cleared of Navigation Buttons)         */
 /* -------------------------------------------------------------------------- */
 
 .hf-toc-container {
   padding: 1.2em 0.6em;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1 0 auto;
   box-sizing: border-box;
 }
 
@@ -440,22 +449,31 @@
   color: var(--hf-accent-color);
 }
 
+/* Folio Numbers: pinned cleanly to the bottom of .hf-page-leaf and safely inset
+   from the 34px circular page-turn buttons (.hf-turn-prev / .hf-turn-next). */
 .hf-folio {
   position: absolute;
-  bottom: 14px;
-  font-size: 0.85em;
+  bottom: 16px;
+  z-index: 12;
+  font-size: 0.88em;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: var(--hf-accent-color);
-  opacity: 0.82;
+  opacity: 0.88;
   pointer-events: none;
 }
 
 .hf-folio-left {
-  left: 34px;
+  left: 74px;
 }
 
 .hf-folio-right {
-  right: 34px;
+  right: 74px;
+}
+
+.hf-folio-edge {
+  right: 74px;
 }
 
 .hf-folio-center {
@@ -471,9 +489,13 @@
   position: relative;
   width: 100%;
   height: 100%;
-  background:
+  background-color: var(--hf-cover-bg);
+  background-image:
     radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.45)),
-    var(--hf-cover-bg);
+    var(--hf-cover-image);
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
   border: 3px solid var(--hf-cover-border);
   border-radius: 10px;
   padding: 18px 22px 22px;
@@ -502,8 +524,6 @@
 .hf-book-spread .hf-page-leaf {
   position: relative;
   background-color: var(--hf-surface-bg);
-  background-image: var(--hf-texture-image);
-  background-repeat: repeat;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -513,6 +533,9 @@
   background-image:
     linear-gradient(to right, rgba(0, 0, 0, 0.09) 0%, transparent 10%, transparent 86%, rgba(0, 0, 0, 0.22) 100%),
     var(--hf-texture-image);
+  background-size: 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, var(--hf-texture-repeat);
+  background-position: center, var(--hf-texture-position);
   border-right: 1px solid rgba(0, 0, 0, 0.18);
 }
 
@@ -520,6 +543,9 @@
   background-image:
     linear-gradient(to left, rgba(0, 0, 0, 0.09) 0%, transparent 10%, transparent 86%, rgba(0, 0, 0, 0.22) 100%),
     var(--hf-texture-image);
+  background-size: 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, var(--hf-texture-repeat);
+  background-position: center, var(--hf-texture-position);
   border-left: 1px solid rgba(255, 255, 255, 0.15);
 }
 
@@ -536,7 +562,8 @@
 .hf-page-inner {
   position: relative;
   flex: 1;
-  padding: 36px 38px 44px;
+  min-height: 0;
+  padding: 36px 38px 54px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -547,6 +574,19 @@
   overflow: hidden;
 }
 
+.hf-has-custom-cover .hf-surface-letter,
+.hf-has-custom-cover .hf-surface-stone-tablet,
+.hf-has-custom-cover .hf-surface-wooden-plaque,
+.hf-has-custom-cover .hf-surface-newspaper {
+  background-image: var(--hf-cover-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+}
+
 /* -------------------------------------------------------------------------- */
 /*  2. LAYOUT: BOOK (SINGLE-PAGE DIARY)                                       */
 /* -------------------------------------------------------------------------- */
@@ -555,9 +595,13 @@
   position: relative;
   width: 100%;
   height: 100%;
-  background:
+  background-color: var(--hf-cover-bg);
+  background-image:
     radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.45)),
-    var(--hf-cover-bg);
+    var(--hf-cover-image);
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
   border: 3px solid var(--hf-cover-border);
   border-radius: 8px 12px 12px 8px;
   padding: 18px 20px 22px 26px;
@@ -575,6 +619,9 @@
   background-image:
     linear-gradient(to right, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.04) 6%, transparent 16%, transparent 92%, rgba(0, 0, 0, 0.08) 100%),
     var(--hf-texture-image);
+  background-size: 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, var(--hf-texture-repeat);
+  background-position: center, var(--hf-texture-position);
   border-radius: 2px 6px 6px 2px;
   box-shadow:
     3px 4px 0 var(--hf-surface-edge),
@@ -585,7 +632,7 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/*  3. LAYOUT: LETTER / PARCHMENT                                             */
+/*  3. LAYOUT: LETTER / PARCHMENT & DYNAMIC WAX SEAL FOOTER                   */
 /* -------------------------------------------------------------------------- */
 
 .hf-surface-letter {
@@ -604,6 +651,9 @@
   background-image:
     radial-gradient(ellipse at center, transparent 55%, rgba(92, 61, 30, 0.22) 100%),
     var(--hf-texture-image);
+  background-size: 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, var(--hf-texture-repeat);
+  background-position: center, var(--hf-texture-position);
   border: 1px solid var(--hf-surface-edge);
   border-radius: 4px;
   box-shadow:
@@ -617,11 +667,12 @@
 .hf-surface-letter .hf-page-inner {
   margin: 14px;
   border: 1px solid var(--hf-border-color);
-  padding: 28px 34px 36px;
+  padding: 28px 34px 48px;
 }
 
-/* Header Dateline, Footer Signature & Embossed Wax Seal */
+/* Header Dateline, Dynamic Footer Signature & Embossed Wax Seal */
 .hf-inscription-header {
+  flex: 0 0 auto;
   text-align: right;
   font-style: italic;
   font-size: 0.95em;
@@ -631,13 +682,19 @@
   border-bottom: 1px dashed var(--hf-border-color);
 }
 
+/* Anchored dynamically after rendered content flow: pushes to bottom-right on short
+   letters and sits cleanly beneath the last paragraph on multi-page scrolling letters. */
+.hf-letter-footer,
 .hf-handout-footer {
+  flex: 0 0 auto;
   margin-top: auto;
-  padding-top: 1.2em;
+  padding: 28px 6px 20px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 18px;
+  position: relative;
+  z-index: 2;
 }
 
 .hf-inscription-footer {
@@ -725,6 +782,7 @@
   position: relative;
   width: calc(100% - 48px);
   flex: 1;
+  min-height: 0;
   background-color: var(--hf-surface-bg);
   background-image:
     linear-gradient(
@@ -737,6 +795,9 @@
       rgba(0, 0, 0, 0.34) 100%
     ),
     var(--hf-texture-image);
+  background-size: 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, var(--hf-texture-repeat);
+  background-position: center, var(--hf-texture-position);
   border-left: 2px solid var(--hf-surface-edge);
   border-right: 2px solid var(--hf-surface-edge);
   box-shadow:
@@ -747,6 +808,10 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+}
+
+.hf-scroll-content-flow {
+  flex: 1 0 auto;
 }
 
 .hf-scroll-section + .hf-scroll-section {
@@ -795,6 +860,9 @@
     radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
     radial-gradient(circle at 75% 80%, rgba(0, 0, 0, 0.32), transparent 65%),
     var(--hf-texture-image);
+  background-size: 100% 100%, 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, no-repeat, var(--hf-texture-repeat);
+  background-position: center, center, var(--hf-texture-position);
   border: 6px outset var(--hf-cover-border);
   border-radius: 14px 18px 12px 16px;
   box-shadow:
@@ -811,7 +879,7 @@
   margin: 14px;
   border: 2px groove var(--hf-border-color);
   border-radius: 8px;
-  padding: 28px 34px 38px;
+  padding: 28px 34px 48px;
 }
 
 /* Engraved / Chiseled Typography Effect */
@@ -851,6 +919,9 @@
       rgba(255, 255, 255, 0.06) 107px
     ),
     var(--hf-texture-image);
+  background-size: 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, var(--hf-texture-repeat);
+  background-position: center, var(--hf-texture-position);
   border: 10px ridge var(--hf-cover-border);
   border-radius: 8px;
   box-shadow:
@@ -864,10 +935,9 @@
 .hf-surface-wooden-plaque .hf-page-inner {
   margin: 12px;
   border: 2px solid var(--hf-border-color);
-  padding: 28px 34px 38px;
+  padding: 28px 34px 48px;
 }
 
-/* Iron Corner Rivets */
 .hf-plaque-rivet {
   position: absolute;
   width: 14px;
@@ -885,7 +955,6 @@
 .hf-rivet-bl { bottom: 22px; left: 22px; }
 .hf-rivet-br { bottom: 22px; right: 22px; }
 
-/* Branded / Painted Wood Typography Effect */
 .hf-layout-wooden-plaque .hf-page-content,
 .hf-layout-wooden-plaque .hf-chapter-title,
 .hf-layout-wooden-plaque .hf-inscription-header,
@@ -896,18 +965,285 @@
 }
 
 /* -------------------------------------------------------------------------- */
+/*  7. LAYOUT: NEWSPAPER (VINTAGE / VICTORIAN BROADSHEET)                     */
+/* -------------------------------------------------------------------------- */
+
+.hf-surface-newspaper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.hf-surface-newspaper .hf-leaf-single {
+  position: relative;
+  flex: 1;
+  background-color: var(--hf-surface-bg);
+  background-image:
+    radial-gradient(ellipse at center, transparent 58%, rgba(62, 50, 34, 0.22) 100%),
+    var(--hf-texture-image);
+  background-size: 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, var(--hf-texture-repeat);
+  background-position: center, var(--hf-texture-position);
+  border: 2px solid var(--hf-surface-edge);
+  border-radius: 2px;
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.65),
+    inset 0 0 24px rgba(56, 46, 32, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hf-surface-newspaper .hf-page-inner {
+  margin: 12px;
+  padding: 20px 28px 50px;
+  border: 3px double var(--hf-border-color);
+  overflow-x: hidden;
+}
+
+.hf-newspaper-masthead {
+  flex: 0 0 auto;
+  text-align: center;
+  margin-bottom: 1.1em;
+}
+
+.hf-newspaper-banner {
+  margin: 0 0 0.2em;
+  padding-bottom: 0.15em;
+  font-size: 2.15em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  color: var(--hf-heading-color);
+  border: none;
+}
+
+.hf-newspaper-edition-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 10px;
+  border-top: 3px double var(--hf-border-color);
+  border-bottom: 2px solid var(--hf-border-color);
+  font-size: 0.8em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--hf-accent-color);
+}
+
+/* Responsive 2-column broadsheet flow: grows vertically inside scrollable .hf-page-inner
+   with zero horizontal overflow, and gracefully collapses to 1 column below ~580px width. */
+.hf-newspaper-columns {
+  columns: 2 250px;
+  column-gap: 28px;
+  column-rule: 1px solid var(--hf-border-color);
+}
+
+.hf-newspaper-columns .hf-chapter-header,
+.hf-newspaper-columns h1,
+.hf-newspaper-columns h2 {
+  column-span: all;
+}
+
+.hf-newspaper-columns figure,
+.hf-newspaper-columns img,
+.hf-newspaper-columns blockquote,
+.hf-newspaper-columns table,
+.hf-newspaper-columns section.secret {
+  break-inside: avoid;
+}
+
+.hf-newspaper-article .hf-chapter-title {
+  font-size: 1.55em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--hf-border-color);
+}
+
+/* Classic broadsheet drop cap on first paragraph */
+.hf-newspaper-article .hf-page-content > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3em;
+  line-height: 0.84;
+  padding: 4px 8px 0 0;
+  font-weight: 800;
+  color: var(--hf-heading-color);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  8. LAYOUT: DIGITAL TABLET / DATAPAD (SCI-FI / CYBERPUNK TERMINAL)         */
+/* -------------------------------------------------------------------------- */
+
+.hf-surface-datapad {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: var(--hf-cover-bg);
+  background-image:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.55) 100%),
+    var(--hf-cover-image);
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  border: 2px solid var(--hf-cover-border);
+  border-radius: 18px;
+  padding: 16px 18px 20px;
+  box-sizing: border-box;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.82),
+    0 0 22px var(--hf-datapad-glow),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2),
+    inset 0 0 18px rgba(0, 0, 0, 0.78);
+  display: flex;
+}
+
+.hf-surface-datapad .hf-leaf-single {
+  position: relative;
+  flex: 1;
+  background-color: var(--hf-surface-bg);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, var(--hf-datapad-glow) 0%, transparent 65%),
+    var(--hf-texture-image);
+  background-size: 100% 100%, var(--hf-texture-size);
+  background-repeat: no-repeat, var(--hf-texture-repeat);
+  background-position: center, var(--hf-texture-position);
+  border: 1px solid var(--hf-border-color);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 26px rgba(0, 0, 0, 0.72),
+    0 0 12px var(--hf-datapad-glow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Subtle glass reflection & scanline overlay (non-interactive) */
+.hf-surface-datapad .hf-leaf-single::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.055) 0%, transparent 36%, transparent 100%);
+}
+
+.hf-datapad-statusbar {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 16px;
+  background: rgba(0, 0, 0, 0.45);
+  border-bottom: 1px solid var(--hf-border-color);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--hf-accent-color);
+  text-shadow: 0 0 8px var(--hf-datapad-glow);
+}
+
+.hf-datapad-status-left,
+.hf-datapad-status-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hf-datapad-file {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes hfDatapadPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.hf-datapad-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hf-accent-color);
+  box-shadow: 0 0 8px var(--hf-accent-color);
+  animation: hfDatapadPulse 2.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.hf-datapad-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--hf-border-color);
+  border-radius: 3px;
+  font-size: 0.68rem;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.hf-surface-datapad .hf-page-inner {
+  padding: 24px 32px 54px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hf-accent-color) transparent;
+}
+
+.hf-layout-datapad .hf-page-content h1,
+.hf-layout-datapad .hf-page-content h2,
+.hf-layout-datapad .hf-page-content h3,
+.hf-layout-datapad .hf-chapter-title {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 10px var(--hf-datapad-glow);
+}
+
+.hf-layout-datapad .hf-page-content p {
+  text-align: left;
+}
+
+.hf-layout-datapad .hf-page-content a.content-link,
+.hf-layout-datapad .hf-page-content a.inline-roll {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--hf-accent-color);
+  color: var(--hf-heading-color);
+  box-shadow: 0 0 6px var(--hf-datapad-glow);
+}
+
+.hf-layout-datapad .hf-page-content section.secret {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--hf-accent-color);
+  box-shadow: inset 0 0 12px var(--hf-datapad-glow);
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Page-Turn Navigation Buttons & Turn Animation                             */
 /* -------------------------------------------------------------------------- */
 
 .hf-page-turn-btn {
   position: absolute;
-  bottom: 18px;
+  bottom: 14px;
   z-index: 25;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   appearance: none;
-  background: rgba(28, 20, 14, 0.72);
+  background: rgba(28, 20, 14, 0.78);
   border: 1px solid rgba(224, 192, 138, 0.45);
   color: #f4e6ce;
   display: inline-flex;
@@ -918,10 +1254,22 @@
   transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
 }
 
+.hf-layout-datapad .hf-page-turn-btn {
+  background: rgba(8, 16, 24, 0.85);
+  border-color: var(--hf-accent-color);
+  color: var(--hf-heading-color);
+  box-shadow: 0 0 10px var(--hf-datapad-glow);
+}
+
 .hf-page-turn-btn:hover:not([disabled]) {
-  background: rgba(139, 58, 34, 0.9);
+  background: rgba(139, 58, 34, 0.92);
   color: #ffffff;
   transform: scale(1.08);
+}
+
+.hf-layout-datapad .hf-page-turn-btn:hover:not([disabled]) {
+  background: var(--hf-accent-color);
+  color: #050a0f;
 }
 
 .hf-page-turn-btn[disabled] {
@@ -930,11 +1278,11 @@
 }
 
 .hf-turn-prev {
-  left: 26px;
+  left: 16px;
 }
 
 .hf-turn-next {
-  right: 26px;
+  right: 16px;
 }
 
 @keyframes hfPageTurnNext {
@@ -1204,6 +1552,7 @@
   font-weight: 600;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -1217,6 +1566,19 @@
 .hf-btn-sm {
   padding: 3px 8px;
   font-size: 0.76rem;
+}
+
+.hf-btn-icon {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+}
+
+.hf-btn-clear:hover {
+  background: rgba(180, 42, 42, 0.75);
+  border-color: #d95353;
+  color: #ffffff;
 }
 
 .hf-btn-primary {
@@ -1258,6 +1620,17 @@
 
 .hf-config-form .form-group:last-child {
   margin-bottom: 0;
+}
+
+.hf-asset-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hf-asset-picker-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
 }
 
 .hf-color-fields {

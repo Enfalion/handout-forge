@@ -19,6 +19,14 @@
       "PageIndicator": "Seite {current} von {total}",
       "SpreadIndicator": "Seiten {left}–{right} von {total}"
     },
+    "Newspaper": {
+      "DefaultEdition": "Sonderausgabe der Chronik"
+    },
+    "Datapad": {
+      "StatusOnline": "SYS::ONLINE",
+      "FilePrefix": "DATEI://",
+      "Encrypted": "VERSCHL.-256"
+    },
     "Editor": {
       "JournalTitle": "Tagebuch-Titel",
       "Pages": "Seiten",
@@ -46,38 +54,53 @@
     "Config": {
       "DialogTitle": "Handout-Konfiguration: {name}",
       "SectionAppearance": "Layout & Visueller Stil",
+      "SectionCustomAssets": "Eigene Hintergrund- & Textur-Assets",
       "SectionTypography": "Typografie & Farben",
       "SectionBehavior": "Seitenumbruch & Audio",
       "SectionDetails": "Formatdetails & Verzierungen",
       "Layout": "Präsentationsformat (Layout)",
-      "LayoutHint": "Wähle die physische Darstellungsform dieses Handouts.",
+      "LayoutHint": "Wähle die physische oder digitale Darstellungsform dieses Handouts.",
       "Theme": "Thema & Texturvariante",
       "ThemeHint": "Wähle Oberflächenmaterial, Farbpalette und Rahmung.",
+      "CustomTexture": "Eigene Seiten- / Oberflächentextur",
+      "CustomTexturePlaceholder": "Leer lassen für Themen-Standard ...",
+      "CustomTextureHint": "Optionales Bild, das die Standardtextur von Buchseiten, Pergament, Schriftrolle, Tafel, Zeitung oder Datapad ersetzt.",
+      "CustomCoverTexture": "Eigene Einband- / Rahmentextur",
+      "CustomCoverTexturePlaceholder": "Leer lassen für Themen-Standard ...",
+      "CustomCoverTextureHint": "Optionales Bild, das den äußeren Bucheinband, Schildrahmen oder das Datapad-Gehäuse ersetzt.",
+      "BrowseAsset": "Dateien durchsuchen (FilePicker)",
+      "ClearAsset": "Leeren / Auf Standard zurücksetzen",
       "FontFamily": "Schriftart",
       "FontFamilyHint": "Typografischer Stil für Fließtext und Überschriften dieses Handouts.",
       "FontSize": "Schriftgröße",
       "FontSizeHint": "Basis-Textgröße für die Darstellung auf den Seiten.",
       "TextColor": "Eigene Textfarbe",
-      "TextColorHint": "Überschreibt die Standard-Tinten- oder Gravurfarbe des Themas.",
+      "TextColorHint": "Überschreibt die Standard-Tinten-, Leucht- oder Gravurfarbe des Themas.",
       "UseThemeColor": "Standardfarbe des Themas verwenden",
       "PaginationMode": "Seitenumbruch-Modus",
       "PaginationModeHint": "Dynamisch verteilt den Text automatisch auf Buchseiten; Manuell entspricht 1 Tagebuchseite = 1 Handout-Seite.",
+      "PageNumberPosition": "Ausrichtung der Seitenzahlen",
+      "PageNumberPositionHint": "Wähle, ob Seitenzahlen versetzt am äußeren Rand oder mittig am unteren Rand erscheinen.",
       "SoundPreset": "Audio-Feedback-Voreinstellung",
       "SoundPresetHint": "Materialklang beim Öffnen, Schließen und Umblättern.",
+      "ShowTitle": "Handout- / Seitentitel anzeigen",
+      "ShowTitleHint": "Zeigt den Titelkopf bzw. Kapitel- und Seitenüberschriften in der Handout-Ansicht an.",
       "ShowToc": "Inhaltsverzeichnis anzeigen",
       "ShowTocHint": "Zeigt auf der ersten Seite mehrseitiger Bücher ein interaktives Inhaltsverzeichnis an.",
       "ShowPageNumbers": "Seitenzahlen anzeigen",
-      "ShowPageNumbersHint": "Zeigt Seitenzahlen am unteren Rand der Buchseiten an.",
+      "ShowPageNumbersHint": "Zeigt Seitenzahlen am unteren Rand der Handout-Seiten an.",
       "ShowWaxSeal": "Dekoratives Wachssiegel anzeigen",
-      "ShowWaxSealHint": "Zeigt ein geprägtes rotes Wachssiegel am unteren Rand von Briefen und Pergamenten.",
+      "ShowWaxSealHint": "Zeigt ein geprägtes rotes Wachssiegel am unteren Rand von Briefen und Schriftrollen an.",
       "UnrollAnimation": "Entroll-Animation beim Öffnen",
       "UnrollAnimationHint": "Spielt beim Öffnen einer Schriftrolle eine sanfte Entroll-Animation ab.",
+      "NewspaperColumns": "Zweispaltiges Zeitungs-Layout",
+      "NewspaperColumnsHint": "Stellt Zeitungsartikel in zwei klassischen Spalten dar (wechselt bei schmalen Fenstern automatisch auf eine Spalte).",
       "HeaderText": "Kopfzeile / Datumszeile",
       "HeaderTextPlaceholder": "z. B. Tiefwasser, 14. Ches ...",
-      "HeaderTextHint": "Optionale Inschrift oder Datumsangabe am oberen Rand von Briefen, Schrifttafeln oder Schildern.",
+      "HeaderTextHint": "Optionale Inschrift, Ausgabenzeile oder Status-Metadaten am oberen Rand.",
       "FooterText": "Fußzeile / Signatur",
       "FooterTextPlaceholder": "z. B. Hochachtungsvoll, Fürst Neverember",
-      "FooterTextHint": "Optionale Unterschrift oder Siegelinschrift am unteren Rand.",
+      "FooterTextHint": "Optionale Unterschrift, Siegelinschrift oder Fußnote am unteren Rand.",
       "LivePreview": "Live-Vorschau der Änderungen",
       "Save": "Konfiguration speichern",
       "Reset": "Auf Standard zurücksetzen",
@@ -89,7 +112,9 @@
       "letter": "Brief / Pergamentblatt",
       "scroll": "Schriftrolle (Mit Holz-/Metallrollen)",
       "stone-tablet": "Steintafel (Gemeißelte Gravur)",
-      "wooden-plaque": "Holzschild (Tavernenschild / Anschlagbrett)"
+      "wooden-plaque": "Holzschild (Tavernenschild / Anschlagbrett)",
+      "newspaper": "Zeitung (Historisches Extrablatt)",
+      "datapad": "Digitales Tablet / Datapad (Sci-Fi-Terminal)"
     },
     "Themes": {
       "classic-parchment": "Klassisches gealtertes Pergament",
@@ -101,7 +126,12 @@
       "sandstone-relic": "Wüsten-Sandsteinrelikt",
       "obsidian-monolith": "Vulkanischer Obsidian-Monolith",
       "tavern-oak": "Gebrannte Taverneneiche",
-      "weathered-pine": "Verwittertes Treibholz-Kiefernholz"
+      "weathered-pine": "Verwittertes Treibholz-Kiefernholz",
+      "vintage-broadsheet": "Historisches Zeitungspapier",
+      "cyberpunk-cyan": "Cyberpunk Cyan (Datapad)",
+      "terminal-amber": "Terminal Bernstein (Datapad)",
+      "matrix-green": "Matrix Grün (Datapad)",
+      "neon-magenta": "Neon Magenta / Konzern (Datapad)"
     },
     "Fonts": {
       "theme-default": "Standard des Themas",
@@ -123,11 +153,16 @@
       "auto": "Dynamischer Seitenumbruch (Automatischer Textfluss)",
       "manual": "Manueller Seitenumbruch (1 Tagebuchseite = 1 Seite)"
     },
+    "PageNumberPositions": {
+      "edge": "Äußerer Rand (Neben den Blättertasten)",
+      "center": "Unten zentriert"
+    },
     "SoundPresets": {
       "auto": "Automatisch (Passend zum Format)",
       "paper": "Papier- & Pergamentrascheln",
       "stone": "Schweres Steinreiben & Schaben",
       "wood": "Holzknarren & dumpfer Schlag",
+      "digital": "Digitales UI- / Terminal-Signal",
       "off": "Aus (Stumm)"
     },
     "Settings": {

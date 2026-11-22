@@ -214,8 +214,8 @@ export async function createMeasurementBox(hostElement, pageBox) {
       parsePx(contentStyle.paddingRight)
   );
 
-  // Reserve space at bottom for page numbers / footer ornaments
-  const footerReserve = 34;
+  // Reserve space at bottom for page numbers, navigation buttons, and footer ornaments
+  const footerReserve = 46;
   const usableHeight = Math.max(
     120,
     probeInner.clientHeight -
@@ -495,10 +495,12 @@ export async function buildPaginatedLeaves({
     for (const rawPage of rawPages) {
       if (signal?.aborted) throw new DOMException("Pagination aborted", "AbortError");
 
-      const titleHtml =
-        rawPage.showTitle && rawPage.name
-          ? `<header class="hf-chapter-header"><h2 class="hf-chapter-title">${foundry.utils.escapeHTML(rawPage.name)}</h2></header>`
-          : "";
+      const shouldShowChapterTitle = Boolean(
+        config.showTitle !== false && rawPage.showTitle && rawPage.name
+      );
+      const titleHtml = shouldShowChapterTitle
+        ? `<header class="hf-chapter-header"><h2 class="hf-chapter-title">${foundry.utils.escapeHTML(rawPage.name)}</h2></header>`
+        : "";
       const fullChapterHtml = `${titleHtml}${rawPage.enrichedHtml || ""}`;
 
       const firstFolioForChapter = currentFolio;

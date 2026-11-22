@@ -19,6 +19,14 @@
       "PageIndicator": "Page {current} of {total}",
       "SpreadIndicator": "Pages {left}–{right} of {total}"
     },
+    "Newspaper": {
+      "DefaultEdition": "Special Chronicle Edition"
+    },
+    "Datapad": {
+      "StatusOnline": "SYS::ONLINE",
+      "FilePrefix": "FILE://",
+      "Encrypted": "ENC-256"
+    },
     "Editor": {
       "JournalTitle": "Journal Title",
       "Pages": "Pages",
@@ -46,38 +54,53 @@
     "Config": {
       "DialogTitle": "Handout Configuration: {name}",
       "SectionAppearance": "Layout & Visual Style",
+      "SectionCustomAssets": "Custom Background & Texture Assets",
       "SectionTypography": "Typography & Colors",
       "SectionBehavior": "Pagination & Audio",
       "SectionDetails": "Format Details & Flourishes",
       "Layout": "Presentation Format (Layout)",
-      "LayoutHint": "Choose the physical form of this journal handout.",
+      "LayoutHint": "Choose the physical or digital form of this journal handout.",
       "Theme": "Theme & Texture Variant",
       "ThemeHint": "Select a surface material, color palette, and border framing.",
+      "CustomTexture": "Custom Page / Surface Texture",
+      "CustomTexturePlaceholder": "Leave empty for theme default...",
+      "CustomTextureHint": "Optional image overriding the page, parchment, tablet, newsprint, or datapad background texture.",
+      "CustomCoverTexture": "Custom Cover / Frame Texture",
+      "CustomCoverTexturePlaceholder": "Leave empty for theme default...",
+      "CustomCoverTextureHint": "Optional image overriding the outer book cover, plaque frame, or datapad bezel.",
+      "BrowseAsset": "Browse Files (FilePicker)",
+      "ClearAsset": "Clear / Reset to Theme Default",
       "FontFamily": "Font Family",
       "FontFamilyHint": "Typography style for the body and headings of this handout.",
       "FontSize": "Font Size",
       "FontSizeHint": "Base text size scaled across pages.",
       "TextColor": "Custom Text Color",
-      "TextColorHint": "Override the theme's default ink or carving color.",
+      "TextColorHint": "Override the theme's default ink, glow, or carving color.",
       "UseThemeColor": "Use Theme Default Color",
       "PaginationMode": "Pagination Mode",
       "PaginationModeHint": "Dynamic flows text automatically across book leaves; Manual maps 1 Journal Page to 1 Handout Page.",
+      "PageNumberPosition": "Page Number Alignment",
+      "PageNumberPositionHint": "Choose whether book page numbers appear inset along the outer edge or centered at the bottom.",
       "SoundPreset": "Audio Feedback Preset",
       "SoundPresetHint": "Sound material played when opening, closing, or turning pages.",
+      "ShowTitle": "Show Handout / Page Title",
+      "ShowTitleHint": "Display the document masthead or chapter/page headings inside the handout view.",
       "ShowToc": "Show Table of Contents",
       "ShowTocHint": "Include an interactive Table of Contents on the opening page of multi-page books.",
       "ShowPageNumbers": "Show Page Numbers",
-      "ShowPageNumbersHint": "Display folio numbers at the bottom edge of book pages.",
+      "ShowPageNumbersHint": "Display folio numbers at the bottom edge of handout pages.",
       "ShowWaxSeal": "Show Decorative Wax Seal",
-      "ShowWaxSealHint": "Display an embossed crimson wax seal at the bottom of letters and parchments.",
+      "ShowWaxSealHint": "Display an embossed crimson wax seal at the bottom of letters and scrolls.",
       "UnrollAnimation": "Unroll Animation on Open",
       "UnrollAnimationHint": "Play a smooth scroll unrolling animation when the handout is opened.",
+      "NewspaperColumns": "Two-Column Broadsheet Layout",
+      "NewspaperColumnsHint": "Flow newspaper text into two classic broadsheet columns (automatically stacks on narrow windows).",
       "HeaderText": "Header / Dateline Text",
       "HeaderTextPlaceholder": "e.g., Waterdeep, 14th of Ches...",
-      "HeaderTextHint": "Optional inscription or date displayed at the top of letters, plaques, or tablets.",
+      "HeaderTextHint": "Optional inscription, edition line, or status metadata displayed at the top.",
       "FooterText": "Footer / Signature Text",
       "FooterTextPlaceholder": "e.g., Yours faithfully, Lord Neverember",
-      "FooterTextHint": "Optional signature or seal caption displayed at the bottom.",
+      "FooterTextHint": "Optional signature, seal caption, or footer note displayed at the bottom.",
       "LivePreview": "Live Preview Changes",
       "Save": "Save Configuration",
       "Reset": "Reset to Defaults",
@@ -89,7 +112,9 @@
       "letter": "Letter / Parchment",
       "scroll": "Scroll (Top & Bottom Rollers)",
       "stone-tablet": "Stone Tablet (Chiseled Engraving)",
-      "wooden-plaque": "Wooden Plaque (Tavern Sign / Board)"
+      "wooden-plaque": "Wooden Plaque (Tavern Sign / Board)",
+      "newspaper": "Newspaper (Vintage Broadsheet)",
+      "datapad": "Digital Tablet / Datapad (Sci-Fi Terminal)"
     },
     "Themes": {
       "classic-parchment": "Classic Aged Parchment",
@@ -101,7 +126,12 @@
       "sandstone-relic": "Desert Sandstone Relic",
       "obsidian-monolith": "Volcanic Obsidian Monolith",
       "tavern-oak": "Branded Tavern Oak",
-      "weathered-pine": "Weathered Driftwood Pine"
+      "weathered-pine": "Weathered Driftwood Pine",
+      "vintage-broadsheet": "Vintage Aged Newsprint",
+      "cyberpunk-cyan": "Cyberpunk Cyan (Datapad)",
+      "terminal-amber": "Terminal Amber (Datapad)",
+      "matrix-green": "Matrix Green (Datapad)",
+      "neon-magenta": "Neon Magenta / Corporate (Datapad)"
     },
     "Fonts": {
       "theme-default": "Theme Default",
@@ -123,11 +153,16 @@
       "auto": "Dynamic Auto-Pagination (Text Flow)",
       "manual": "Manual Pagination (1 Journal Page = 1 Page)"
     },
+    "PageNumberPositions": {
+      "edge": "Outer Edge (Inset beside navigation)",
+      "center": "Centered at Bottom"
+    },
     "SoundPresets": {
       "auto": "Auto (Match Presentation Format)",
       "paper": "Paper & Parchment Rustle",
       "stone": "Heavy Stone Slide & Scrape",
       "wood": "Wooden Plank Creak & Thud",
+      "digital": "Digital UI / Terminal Chime",
       "off": "Off (Silent)"
     },
     "Settings": {
