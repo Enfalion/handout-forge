@@ -226,6 +226,8 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
 
     const useThemeColor = Boolean(form.querySelector('input[name="useThemeColor"]')?.checked);
     const pickerVal = form.querySelector('input[name="textColorPicker"]')?.value ?? "";
+    const customTextureEl = form.querySelector('[name="customTexture"]');
+    const customCoverEl = form.querySelector('[name="customCoverTexture"]');
 
     return {
       layout: raw.layout || "book-double",
@@ -242,8 +244,8 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
       showWaxSeal: Boolean(form.querySelector('input[name="showWaxSeal"]')?.checked),
       unrollAnimation: Boolean(form.querySelector('input[name="unrollAnimation"]')?.checked),
       newspaperColumns: Boolean(form.querySelector('input[name="newspaperColumns"]')?.checked),
-      customTexture: String(raw.customTexture ?? "").trim(),
-      customCoverTexture: String(raw.customCoverTexture ?? "").trim(),
+      customTexture: String(customTextureEl?.value ?? raw.customTexture ?? "").trim(),
+      customCoverTexture: String(customCoverEl?.value ?? raw.customCoverTexture ?? "").trim(),
       headerText: String(raw.headerText ?? "").trim(),
       footerText: String(raw.footerText ?? "").trim(),
     };
@@ -280,7 +282,8 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
       type: "image",
       current: input.value || "",
       callback: (path) => {
-        input.value = path;
+        input.value = path ?? "";
+        input.dispatchEvent(new Event("change", { bubbles: true }));
         if (this._livePreview && form) {
           this.#triggerLivePreview(form);
         }
@@ -300,6 +303,7 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
     if (!input) return;
 
     input.value = "";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
     if (this._livePreview && form) {
       this.#triggerLivePreview(form);
     }
@@ -317,6 +321,9 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
     this._saved = true;
     this.sheet?.clearLivePreview?.({ silent: true });
     await setHandoutFlags(this.journal, values);
+    if (this.sheet?.rendered) {
+      await this.sheet.render({ force: true });
+    }
     await this.close();
   }
 
@@ -330,6 +337,9 @@ export class HandoutForgeConfigDialog extends HandlebarsApplicationMixin(Applica
     this._saved = true;
     this.sheet?.clearLivePreview?.({ silent: true });
     await resetHandoutFlags(this.journal);
+    if (this.sheet?.rendered) {
+      await this.sheet.render({ force: true });
+    }
     this._saved = false;
     await this.render({ force: true });
   }

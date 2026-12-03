@@ -845,17 +845,147 @@ export function resolveSoundMaterial(layoutId, soundPresetId = "auto") {
 }
 
 /**
- * Safely format a user-provided FilePicker path or image URL for use inside CSS `url("...")`.
- * Rejects dangerous URI schemes (`javascript:`, `vbscript:`) and escapes quotes/backslashes.
+ * Resolve and sanitize a Foundry FilePicker path or image URL for use inside CSS `url(...)`.
+ * - Rejects unsafe URI schemes (`javascript:`, `vbscript:`, `data:text/html:`).
+ * - Preserves external/absolute URLs (`http://`, `https://`, `//`, `data:`, `blob:`) intact.
+ * - Resolves local Foundry paths via `foundry.utils.getRoute()` (or ensures a leading `/`)
+ *   so CSS rules in `modules/handout-forge/styles/` always resolve from Foundry's web root.
  * @param {string} rawPath
  * @returns {string}
  */
-export function sanitizeCssAssetUrl(rawPath) {
+export function resolveAssetUrl(rawPath) {
   if (typeof rawPath !== "string") return "";
   const trimmed = rawPath.trim();
   if (!trimmed) return "";
   if (/^(javascript|vbscript|data:text\/html):/i.test(trimmed)) return "";
-  return trimmed.replace(/\\/g, "/").replace(/"/g, "%22").replace(/\r|\n/g, "");
+
+  const normalized = trimmed.replace(/\\/g, "/").replace(/\r|\n/g, "");
+  if (/^(https?:|\/\/|data:|blob:)/i.test(normalized)) {
+    return normalized.replace(/"/g, "%22").replace(/'/g, "%27");
+  }
+
+  const routePrefix = typeof globalThis.ROUTE_PREFIX === "string" ? globalThis.ROUTE_PREFIX.replace(/^\/+|\/+$/g, "") : "";
+  let routed;
+  if (routePrefix && normalized.startsWith(`/${routePrefix}/`)) {
+    routed = normalized;
+  } else if (typeof globalThis.foundry?.utils?.getRoute === "function") {
+    routed = globalThis.foundry.utils.getRoute(normalized);
+  } else {
+    routed = normalized.startsWith("/") ? normalized : `/${normalized}`;
+  }
+
+  const withLeadingSlash = routed.startsWith("/") ? routed : `/${routed}`;
+  return withLeadingSlash.replace(/"/g, "%22").replace(/'/g, "%27");
+}
+
+/**
+ * Backwards-compatible alias for `resolveAssetUrl`.
+ * @param {string} rawPath
+ * @returns {string}
+ */
+export function sanitizeCssAssetUrl(rawPath) {
+  return resolveAssetUrl(rawPath);
+}
+
+/**
+ * Resolve any relative `url(...)` value inside a CSS custom property string.
+ * @param {string} value
+ * @returns {string}
+ */
+function resolveCssUrlToken(value) {
+  if (typeof value !== "string") return value;
+  const match = value.trim().match(/^url\(\s*(['"]?)(.+?)\1\s*\)$/i);
+  if (!match) return value;
+  const resolved = resolveAssetUrl(match[2]);
+  return resolved ? `url("${resolved}")` : "none";
+}
+
+/**
+ * Build explicit inline background CSS strings for visible handout inner surface elements
+ * when a custom page/paper texture (`customTexture`) is configured.
+ *
+ * @param {string} layoutId
+ * @param {string} rawTexturePath
+ * @returns {{leftLeaf: string, rightLeaf: string, singleLeaf: string, scrollBody: string}}
+ */
+export function buildCustomSurfaceStyles(layoutId, rawTexturePath) {
+  const resolved = resolveAssetUrl(rawTexturePath);
+  if (!resolved) {
+    return { leftLeaf: "", rightLeaf: "", singleLeaf: "", scrollBody: "" };
+  }
+
+  const imgLayer = `url('${resolved}')`;
+  const leftGradient =
+    "linear-gradient(to right, rgba(0, 0, 0, 0.09) 0%, transparent 10%, transparent 86%, rgba(0, 0, 0, 0.22) 100%)";
+  const rightGradient =
+    "linear-gradient(to left, rgba(0, 0, 0, 0.09) 0%, transparent 10%, transparent 86%, rgba(0, 0, 0, 0.22) 100%)";
+  const singleBookGradient =
+    "linear-gradient(to right, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.04) 6%, transparent 16%, transparent 92%, rgba(0, 0, 0, 0.08) 100%)";
+  const letterGradient =
+    "radial-gradient(ellipse at center, transparent 55%, rgba(92, 61, 30, 0.22) 100%)";
+  const scrollGradient =
+    "linear-gradient(to bottom, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.06) 24px, transparent 60px, transparent calc(100% - 60px), rgba(0, 0, 0, 0.06) calc(100% - 24px), rgba(0, 0, 0, 0.34) 100%)";
+  const stoneOverlay =
+    "radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%), radial-gradient(circle at 75% 80%, rgba(0, 0, 0, 0.32), transparent 65%)";
+  const woodOverlay =
+    "repeating-linear-gradient(to bottom, transparent 0px, transparent 104px, rgba(0, 0, 0, 0.34) 105px, rgba(255, 255, 255, 0.06) 107px)";
+  const newspaperOverlay =
+    "radial-gradient(ellipse at center, transparent 58%, rgba(62, 50, 34, 0.22) 100%)";
+  const datapadOverlay =
+    "radial-gradient(ellipse at 50% 0%, var(--hf-datapad-glow) 0%, transparent 65%)";
+
+  const makeTwoLayer = (overlay) =>
+    `background-image: ${overlay}, ${imgLayer}; background-size: 100% 100%, cover; background-repeat: no-repeat, no-repeat; background-position: center, center;`;
+
+  let singleLeaf = makeTwoLayer(letterGradient);
+  if (layoutId === "book-single") {
+    singleLeaf = makeTwoLayer(singleBookGradient);
+  } else if (layoutId === "stone-tablet") {
+    singleLeaf = `background-image: ${stoneOverlay}, ${imgLayer}; background-size: 100% 100%, 100% 100%, cover; background-repeat: no-repeat, no-repeat, no-repeat; background-position: center, center, center;`;
+  } else if (layoutId === "wooden-plaque") {
+    singleLeaf = makeTwoLayer(woodOverlay);
+  } else if (layoutId === "newspaper") {
+    singleLeaf = makeTwoLayer(newspaperOverlay);
+  } else if (layoutId === "datapad") {
+    singleLeaf = makeTwoLayer(datapadOverlay);
+  }
+
+  return {
+    leftLeaf: makeTwoLayer(leftGradient),
+    rightLeaf: makeTwoLayer(rightGradient),
+    singleLeaf,
+    scrollBody: makeTwoLayer(scrollGradient),
+  };
+}
+
+/**
+ * Build explicit inline background CSS strings for outer book covers and frames
+ * when `customCoverTexture` is configured.
+ *
+ * @param {string} layoutId
+ * @param {string} rawCoverPath
+ * @returns {{frame: string, scrollRoller: string}}
+ */
+export function buildCustomCoverStyles(layoutId, rawCoverPath) {
+  const resolved = resolveAssetUrl(rawCoverPath);
+  if (!resolved) {
+    return { frame: "", scrollRoller: "" };
+  }
+
+  const imgLayer = `url('${resolved}')`;
+  let frame = `background-image: ${imgLayer}; background-size: cover; background-position: center; background-repeat: no-repeat;`;
+
+  if (layoutId === "book-double") {
+    frame = `background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.45)), ${imgLayer}; background-size: 100% 100%, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;`;
+  } else if (layoutId === "book-single") {
+    frame = `background-image: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.45)), ${imgLayer}; background-size: 100% 100%, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;`;
+  } else if (layoutId === "datapad") {
+    frame = `background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.55) 100%), ${imgLayer}; background-size: 100% 100%, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;`;
+  }
+
+  const scrollRoller = `background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0.48) 100%), ${imgLayer}; background-size: 100% 100%, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;`;
+
+  return { frame, scrollRoller };
 }
 
 /**
@@ -896,15 +1026,19 @@ export function applyHandoutThemeToElement(element, config) {
   // Reset optional theme glow before applying active theme variables
   element.style.removeProperty("--hf-datapad-glow");
 
-  // Apply theme CSS custom properties
+  // Apply theme CSS custom properties (resolving any relative url(...) against Foundry's web root)
   for (const [prop, val] of Object.entries(theme.cssVars || {})) {
-    element.style.setProperty(prop, val);
+    const resolvedVal =
+      prop === "--hf-texture-image" || prop === "--hf-cover-image"
+        ? resolveCssUrlToken(val)
+        : val;
+    element.style.setProperty(prop, resolvedVal);
   }
 
   // Apply optional per-journal custom surface/page texture override
-  const safeCustomTexture = sanitizeCssAssetUrl(config.customTexture);
-  if (safeCustomTexture) {
-    element.style.setProperty("--hf-texture-image", `url("${safeCustomTexture}")`);
+  const resolvedCustomTexture = resolveAssetUrl(config.customTexture);
+  if (resolvedCustomTexture) {
+    element.style.setProperty("--hf-texture-image", `url("${resolvedCustomTexture}")`);
     element.style.setProperty("--hf-texture-size", "cover");
     element.style.setProperty("--hf-texture-repeat", "no-repeat");
     element.style.setProperty("--hf-texture-position", "center");
@@ -917,9 +1051,9 @@ export function applyHandoutThemeToElement(element, config) {
   }
 
   // Apply optional per-journal custom cover/frame texture override
-  const safeCoverTexture = sanitizeCssAssetUrl(config.customCoverTexture);
-  if (safeCoverTexture) {
-    element.style.setProperty("--hf-cover-image", `url("${safeCoverTexture}")`);
+  const resolvedCoverTexture = resolveAssetUrl(config.customCoverTexture);
+  if (resolvedCoverTexture) {
+    element.style.setProperty("--hf-cover-image", `url("${resolvedCoverTexture}")`);
     element.classList.add("hf-has-custom-cover");
   } else {
     element.style.setProperty("--hf-cover-image", "none");

@@ -109,19 +109,45 @@ export function getHandoutFlag(journal, key) {
 }
 
 /**
+ * Keys whose empty/null state should unset the flag cleanly on the JournalEntry document
+ * so theme or layout defaults take over without leaving stale override values behind.
+ */
+const UNSETTABLE_OVERRIDE_KEYS = new Set([
+  "customTexture",
+  "customCoverTexture",
+  "textColor",
+  "showTitle",
+]);
+
+/**
  * Persist handout configuration flags to a JournalEntry document under `flags.handout-forge.*`.
+ * Clearing optional override keys (`customTexture`, `customCoverTexture`, `textColor`, `showTitle`)
+ * explicitly unsets them on the document so theme/layout defaults return cleanly.
  * @param {JournalEntry} journal
  * @param {Partial<typeof DEFAULT_HANDOUT_FLAGS>} updates
  * @returns {Promise<JournalEntry>}
  */
 export async function setHandoutFlags(journal, updates = {}) {
   if (!journal) return null;
+  const existingFlags = journal?.flags?.[MODULE_ID] ?? {};
   const updateData = {};
+
   for (const [key, value] of Object.entries(updates)) {
-    if (key in DEFAULT_HANDOUT_FLAGS) {
-      updateData[`flags.${MODULE_ID}.${key}`] = value;
+    if (!(key in DEFAULT_HANDOUT_FLAGS)) continue;
+
+    const isClearedOverride =
+      UNSETTABLE_OVERRIDE_KEYS.has(key) &&
+      (value === null || value === undefined || (typeof value === "string" && value.trim() === ""));
+
+    if (isClearedOverride) {
+      if (Object.prototype.hasOwnProperty.call(existingFlags, key)) {
+        updateData[`flags.${MODULE_ID}.-=${key}`] = null;
+      }
+    } else {
+      updateData[`flags.${MODULE_ID}.${key}`] = typeof value === "string" ? value.trim() : value;
     }
   }
+
   if (Object.keys(updateData).length === 0) return journal;
   return journal.update(updateData);
 }

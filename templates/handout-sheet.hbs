@@ -169,11 +169,11 @@
         <div class="hf-scroll-frame">
           <div class="hf-scroll-roller hf-scroll-roller-top">
             <span class="hf-roller-finial hf-finial-left"></span>
-            <span class="hf-roller-rod"></span>
+            <span class="hf-roller-rod" {{#if coverStyles.scrollRoller}}style="{{coverStyles.scrollRoller}}"{{/if}}></span>
             <span class="hf-roller-finial hf-finial-right"></span>
           </div>
 
-          <div class="hf-scroll-body">
+          <div class="hf-scroll-body" {{#if surfaceStyles.scrollBody}}style="{{surfaceStyles.scrollBody}}"{{/if}}>
             {{#if config.headerText}}
               <div class="hf-inscription-header">{{config.headerText}}</div>
             {{/if}}
@@ -218,17 +218,17 @@
 
           <div class="hf-scroll-roller hf-scroll-roller-bottom">
             <span class="hf-roller-finial hf-finial-left"></span>
-            <span class="hf-roller-rod"></span>
+            <span class="hf-roller-rod" {{#if coverStyles.scrollRoller}}style="{{coverStyles.scrollRoller}}"{{/if}}></span>
             <span class="hf-roller-finial hf-finial-right"></span>
           </div>
         </div>
 
       {{else if isDoubleBookLayout}}
         <!-- 1. BOOK (DOUBLE-PAGE SPREAD) PRESENTATION FORMAT -->
-        <div class="hf-book-cover hf-book-double-cover">
+        <div class="hf-book-cover hf-book-double-cover" {{#if coverStyles.frame}}style="{{coverStyles.frame}}"{{/if}}>
           <div class="hf-book-spread" data-spread-index="{{currentPageIndex}}">
             <!-- Left Leaf (Verso) -->
-            <div class="hf-page-leaf hf-leaf-left" data-leaf-index="{{leftLeaf.index}}">
+            <div class="hf-page-leaf hf-leaf-left" data-leaf-index="{{leftLeaf.index}}" {{#if surfaceStyles.leftLeaf}}style="{{surfaceStyles.leftLeaf}}"{{/if}}>
               <div class="hf-page-inner">
                 {{#if leftLeaf}}
                   {{#if leftLeaf.isToc}}
@@ -280,7 +280,7 @@
             <div class="hf-book-spine" aria-hidden="true"></div>
 
             <!-- Right Leaf (Recto) -->
-            <div class="hf-page-leaf hf-leaf-right" data-leaf-index="{{rightLeaf.index}}">
+            <div class="hf-page-leaf hf-leaf-right" data-leaf-index="{{rightLeaf.index}}" {{#if surfaceStyles.rightLeaf}}style="{{surfaceStyles.rightLeaf}}"{{/if}}>
               <div class="hf-page-inner">
                 {{#if rightLeaf}}
                   {{#if rightLeaf.isToc}}
@@ -350,7 +350,7 @@
 
       {{else}}
         <!-- 2. BOOK (SINGLE), 3. LETTER, 5. STONE TABLET, 6. WOODEN PLAQUE, 7. NEWSPAPER, 8. DATAPAD -->
-        <div class="hf-single-surface-frame hf-surface-{{config.layout}}">
+        <div class="hf-single-surface-frame hf-surface-{{config.layout}}" {{#if coverStyles.frame}}style="{{coverStyles.frame}}"{{/if}}>
           {{#if isWoodenPlaque}}
             <span class="hf-plaque-rivet hf-rivet-tl"></span>
             <span class="hf-plaque-rivet hf-rivet-tr"></span>
@@ -358,7 +358,7 @@
             <span class="hf-plaque-rivet hf-rivet-br"></span>
           {{/if}}
 
-          <div class="hf-page-leaf hf-leaf-single" data-leaf-index="{{currentLeaf.index}}">
+          <div class="hf-page-leaf hf-leaf-single" data-leaf-index="{{currentLeaf.index}}" {{#if surfaceStyles.singleLeaf}}style="{{surfaceStyles.singleLeaf}}"{{/if}}>
             {{#if isDatapadLayout}}
               <!-- Minimal Sci-Fi Terminal / Datapad Status Bar -->
               <div class="hf-datapad-statusbar">

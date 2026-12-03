@@ -196,6 +196,18 @@
   justify-content: center;
   box-sizing: border-box;
   padding: 12px;
+  background: transparent;
+}
+
+/* Prevent Foundry core or game system journal CSS from painting opaque boxes over
+   Handout Forge surfaces or custom FilePicker paper textures. */
+.handout-forge-sheet .hf-handout-stage.journal-entry-pages,
+.handout-forge-sheet .hf-leaf-article.journal-entry-page,
+.handout-forge-sheet .hf-scroll-section.journal-entry-page,
+.handout-forge-sheet .hf-page-content.journal-page-content {
+  background: transparent !important;
+  border: none;
+  box-shadow: none;
 }
 
 .hf-page-content {

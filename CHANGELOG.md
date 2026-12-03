@@ -2,6 +2,15 @@
 
 All notable changes to **Handout Forge** are documented in this file.
 
+## [v1.1.1] - 2026-12-03
+
+### Fixed
+- **Custom Page / Surface & Cover Texture Rendering (`customTexture` / `customCoverTexture`):**
+  - Resolved relative Foundry FilePicker paths and built-in theme SVG textures via `foundry.utils.getRoute()` (with guaranteed leading `/`) while preserving `http(s)://`, `data:`, and `blob:` URLs intact — fixing the CSS custom property resolution bug where relative paths resolved against `modules/handout-forge/styles/` instead of Foundry's web root.
+  - Applied resolved custom surface and cover textures both as root-resolved CSS custom properties and directly inline on every visible inner handout surface (double-page left/right book leaves, single book leaf, letter sheet, scroll parchment body, stone tablet, wooden plaque, newspaper broadsheet, and datapad screen) and outer book covers/frames across all 8 layouts.
+  - Ensured inner `.journal-entry-pages`, `.journal-entry-page`, and `.journal-page-content` containers stay transparent so game system themes never paint opaque backgrounds over custom paper textures.
+  - Improved flag clearing in `setHandoutFlags()` to explicitly unset cleared optional override keys (`customTexture`, `customCoverTexture`, `textColor`, `showTitle`) on the `JournalEntry` document and trigger an immediate sheet re-render so theme defaults restore cleanly.
+
 ## [v1.1.0] - 2026-11-22
 
 ### Added

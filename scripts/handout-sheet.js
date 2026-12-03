@@ -12,6 +12,9 @@
 import {
   MODULE_ID,
   getLayout,
+  resolveAssetUrl,
+  buildCustomSurfaceStyles,
+  buildCustomCoverStyles,
   applyHandoutThemeToElement,
 } from "./themes.js";
 import { getHandoutFlags } from "./flags.js";
@@ -323,6 +326,11 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
       .replace(/^_+|_+$/g, "")
       .slice(0, 32) || "DATAPAD_01";
 
+    const resolvedCustomTexture = resolveAssetUrl(config.customTexture);
+    const resolvedCustomCoverTexture = resolveAssetUrl(config.customCoverTexture);
+    const surfaceStyles = buildCustomSurfaceStyles(layout.id, config.customTexture);
+    const coverStyles = buildCustomCoverStyles(layout.id, config.customCoverTexture);
+
     return {
       journalId: this.document?.id,
       journalName: this.document?.name || "",
@@ -359,6 +367,10 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
       isDatapadLayout: layout.id === "datapad",
       useNewspaperColumns,
       datapadFileSlug,
+      resolvedCustomTexture,
+      resolvedCustomCoverTexture,
+      surfaceStyles,
+      coverStyles,
       showLetterWaxSeal: Boolean(layout.supports.waxSeal && config.showWaxSeal),
       unrollClass,
     };
