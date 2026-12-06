@@ -36,6 +36,7 @@
   - **Spielern zeigen (`Show Players`):** Öffnet das Handout bei allen verbundenen Spielern direkt in der konfigurierten, rahmenlosen Handout-Ansicht auf deiner aktuellen Seite – ohne Foundry-Fensterrahmen und ohne Bearbeitungssteuerelemente.
   - **GM-Bearbeitungsumschalter:** Ein dezenter Button in der schwebenden Kopfzeile ermöglicht Spielleitern den nahtlosen Wechsel zwischen der gestalteten Handout-Ansicht und dem Bearbeitungsmodus.
   - **Volle Foundry-Enricher-Unterstützung:** Unterstützt `@UUID[...]`-Verweise, geheime GM-Blöcke (`Secret`), Inline-Würfe und eingebettete Bilder über `TextEditor.enrichHTML`.
+  - **Seitensteuerung & Drittmodul-Kompatibilität:** Bietet Foundrys nativen „Spielern zeigen“-Dialog, Rechtsklick-Kontextmenüs pro Seite im Bearbeitungsmodus (Berechtigungen, Zeigen, Duplizieren, Löschen) sowie automatische Unterstützung für Drittmodul-Hooks über ein bedingtes Modul-Aktionen-Menü.
 - **Moderne Foundry V13 & V14 Architektur:**
   - Vollständig auf Basis von `ApplicationV2`, `HandlebarsApplicationMixin`, `JournalEntrySheet` und `DocumentSheetConfig.registerSheet` mit reinem Vanilla JavaScript und modernem CSS entwickelt.
 - **Vollständige Lokalisierung:** Deutsch (`de`) und Englisch (`en`).

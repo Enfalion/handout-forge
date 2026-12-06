@@ -48,6 +48,148 @@ async function enrichHandoutHTML(content, options = {}) {
   return TextEditorImpl.enrichHTML(content || "", options);
 }
 
+/**
+ * Helper to open Foundry's native Show Players dialog for a JournalEntry or JournalEntryPage.
+ * Uses the Foundry V13/V14 `foundry.documents.collections.Journal.showDialog` API.
+ * @param {JournalEntry|JournalEntryPage} doc
+ */
+async function openNativeShowDialog(doc) {
+  if (!doc) return;
+  const JournalCollection =
+    foundry.documents?.collections?.Journal ?? globalThis.Journal;
+  if (typeof JournalCollection?.showDialog === "function") {
+    return JournalCollection.showDialog(doc);
+  }
+  if (typeof doc.show === "function") {
+    return doc.show();
+  }
+}
+
+/**
+ * Safely localize a label string if it is a known i18n key.
+ * @param {string} label
+ * @returns {string}
+ */
+function localizeLabel(label) {
+  if (typeof label !== "string" || !label.trim()) return "";
+  return game.i18n?.has?.(label) ? game.i18n.localize(label) : label;
+}
+
+/**
+ * Create a safe `<i>` FontAwesome icon element from either a ContextMenu HTML string
+ * (e.g. `<i class="fas fa-thumbtack"></i>`) or a CSS class string (`fa-solid fa-thumbtack`).
+ * @param {string} iconInput
+ * @returns {HTMLElement}
+ */
+function createSafeIconElement(iconInput) {
+  const iconEl = document.createElement("i");
+  iconEl.className = "fa-solid fa-puzzle-piece";
+  if (typeof iconInput !== "string" || !iconInput.trim()) return iconEl;
+
+  const trimmed = iconInput.trim();
+  if (trimmed.startsWith("<")) {
+    const doc = new DOMParser().parseFromString(trimmed, "text/html");
+    const parsed = doc.body.querySelector("i, span");
+    if (parsed?.className?.trim()) {
+      iconEl.className = parsed.className.trim();
+    }
+    return iconEl;
+  }
+
+  iconEl.className = trimmed;
+  return iconEl;
+}
+
+/**
+ * Core / Handout Forge header control action IDs already exposed in the Handout Forge toolbar
+ * or native window chrome, excluded when scanning for third-party module header controls.
+ */
+const BUILTIN_HEADER_ACTIONS = new Set([
+  "openConfig",
+  "toggleEditMode",
+  "showPlayers",
+  "closeSheet",
+  "toggleModuleActions",
+  "close",
+  "configureSheet",
+  "configureOwnership",
+  "copyUuid",
+  "showArtwork",
+  "showEntry",
+  "toggleControls",
+]);
+
+/**
+ * Normalize third-party header control entries collected from V13/V14 ApplicationV2 hooks,
+ * filtering out Handout Forge's own buttons, core window controls, and invisible/non-invokable items.
+ * Exported for unit testing and reuse.
+ *
+ * @param {Array<object>} rawControls
+ * @param {object} sheetInstance
+ * @returns {Array<{id: string, group: string, label: string, icon: string, run: Function}>}
+ */
+export function filterThirdPartyHeaderControls(rawControls, sheetInstance) {
+  if (!Array.isArray(rawControls)) return [];
+  const results = [];
+  const seen = new Set();
+
+  for (const ctrl of rawControls) {
+    if (!ctrl || typeof ctrl !== "object") continue;
+    if (ctrl.action && BUILTIN_HEADER_ACTIONS.has(ctrl.action)) continue;
+
+    // Respect visible boolean or predicate
+    if (ctrl.visible === false) continue;
+    if (typeof ctrl.visible === "function") {
+      try {
+        if (!ctrl.visible.call(sheetInstance)) continue;
+      } catch {
+        continue;
+      }
+    }
+
+    // Respect ownership threshold if declared
+    if (ctrl.ownership !== undefined && sheetInstance?.document?.testUserPermission) {
+      try {
+        if (!sheetInstance.document.testUserPermission(game.user, ctrl.ownership)) continue;
+      } catch {
+        continue;
+      }
+    }
+
+    const actionFn =
+      typeof ctrl.onClick === "function"
+        ? null
+        : ctrl.action
+          ? sheetInstance?.options?.actions?.[ctrl.action] ??
+            CoreJournalEntrySheet?.DEFAULT_OPTIONS?.actions?.[ctrl.action] ??
+            null
+          : null;
+
+    if (typeof ctrl.onClick !== "function" && typeof actionFn !== "function") continue;
+
+    const label = localizeLabel(ctrl.label || ctrl.name || ctrl.action || "");
+    if (!label) continue;
+    const dedupeKey = `${label}|${ctrl.action ?? ""}|${ctrl.icon ?? ""}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+
+    results.push({
+      id: `hf-ext-hdr-${results.length}`,
+      group: "journal",
+      label,
+      icon: ctrl.icon || "",
+      run: async (event, triggerEl) => {
+        if (typeof ctrl.onClick === "function") {
+          return ctrl.onClick.call(sheetInstance, event);
+        }
+        return actionFn.call(sheetInstance, event, triggerEl);
+      },
+    });
+  }
+
+  return results;
+}
+
 export class HandoutForgeSheet extends BaseHandoutSheet {
   constructor(options = {}) {
     super(options);
@@ -67,6 +209,14 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
     this._paginationAbort = null;
     /** @type {HandoutForgeConfigDialog|null} */
     this._configDialog = null;
+    /** @type {object|null} Active Foundry ContextMenu instance for Edit Mode pages */
+    this._pageContextMenu = null;
+    /** @type {Array<object>} Discovered third-party module actions for Handout View */
+    this._thirdPartyActions = [];
+    /** @type {Function|null} Document click/key handler dismissing the Module Actions menu */
+    this._dismissModuleActionsHandler = null;
+    /** @type {string|null} Last applied options.pageId target */
+    this._lastAppliedOptionPageId = null;
   }
 
   static DEFAULT_OPTIONS = {
@@ -85,6 +235,7 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
       openConfig: HandoutForgeSheet.#onOpenConfig,
       toggleEditMode: HandoutForgeSheet.#onToggleEditMode,
       showPlayers: HandoutForgeSheet.#onShowPlayers,
+      toggleModuleActions: HandoutForgeSheet.#onToggleModuleActions,
       closeSheet: HandoutForgeSheet.#onCloseSheet,
       prevPage: HandoutForgeSheet.#onPrevPage,
       nextPage: HandoutForgeSheet.#onNextPage,
@@ -289,8 +440,18 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
       }
     }
 
-    // Clamp current page index to valid bounds
+    // Jump directly to a targeted pageId when shown via Foundry's native Show Players dialog
     const step = layout.pagesPerSpread === 2 ? 2 : 1;
+    if (options?.pageId && options.pageId !== this._lastAppliedOptionPageId) {
+      const targetLeafIdx = leaves.findIndex((l) => !l.isToc && l.pageId === options.pageId);
+      if (targetLeafIdx >= 0) {
+        this._currentPageIndex =
+          step === 2 ? Math.floor(targetLeafIdx / 2) * 2 : targetLeafIdx;
+        this._lastAppliedOptionPageId = options.pageId;
+      }
+    }
+
+    // Clamp current page index to valid bounds
     const maxIndex = Math.max(0, leaves.length - 1);
     if (this._currentPageIndex > maxIndex) {
       this._currentPageIndex = step === 2 ? Math.floor(maxIndex / 2) * 2 : maxIndex;
@@ -415,6 +576,12 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
     // Enable Secret block reveal/hide toggle buttons for GMs inside enriched HTML
     this.#bindSecretBlockToggles(rootEl);
 
+    // Attach native Foundry ContextMenu to Edit Mode page list (with third-party hook support)
+    this.#bindEditModePageContextMenu(rootEl);
+
+    // Populate conditional third-party Module Actions button in Handout View toolbar
+    this.#syncThirdPartyToolbarActions(rootEl);
+
     // Enable Journal Title change on blur/enter in Edit Mode
     const titleInput = rootEl.querySelector("input.hf-input-journal-title");
     titleInput?.addEventListener("change", async (ev) => {
@@ -429,6 +596,10 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
   _onClose(options) {
     DocumentSheetV2.prototype._onClose?.call(this, options);
     this._paginationAbort?.abort();
+    this._pageContextMenu?.close?.({ animate: false });
+    this._pageContextMenu = null;
+    this.#closeModuleActionsMenu();
+    this._lastAppliedOptionPageId = null;
     const config = getHandoutFlags(this.document);
     playHandoutSound({
       layout: config.layout,
@@ -534,6 +705,370 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
     }
   }
 
+  /**
+   * Resolve a JournalEntryPage document from a ContextMenu target HTMLElement.
+   * @param {HTMLElement} target
+   * @returns {JournalEntryPage|null}
+   */
+  #resolvePageFromElement(target) {
+    const el = target instanceof HTMLElement ? target : target?.[0] ?? null;
+    const pageId =
+      el?.dataset?.pageId ??
+      el?.dataset?.documentId ??
+      el?.dataset?.entryId ??
+      el?.closest?.("[data-page-id]")?.dataset?.pageId ??
+      null;
+    if (!pageId) return null;
+    return this.document?.pages?.get(pageId) ?? null;
+  }
+
+  /**
+   * Build the standard Foundry JournalEntryPage context-menu actions for GM Edit Mode.
+   * @returns {Array<object>}
+   */
+  #getBasePageContextOptions() {
+    return [
+      {
+        name: "HANDOUT_FORGE.ContextMenu.EditPage",
+        icon: '<i class="fa-solid fa-pen-to-square"></i>',
+        condition: (li) => Boolean(this.#resolvePageFromElement(li)),
+        callback: async (li) => {
+          const page = this.#resolvePageFromElement(li);
+          if (!page) return;
+          this._selectedEditPageId = page.id;
+          await this.render();
+        },
+      },
+      {
+        name: "HANDOUT_FORGE.ContextMenu.ConfigureOwnership",
+        icon: '<i class="fa-solid fa-lock"></i>',
+        condition: (li) => Boolean(game.user?.isGM && this.#resolvePageFromElement(li)),
+        callback: async (li) => {
+          const page = this.#resolvePageFromElement(li);
+          if (!page) return;
+          await this.#openPageOwnershipConfig(page);
+        },
+      },
+      {
+        name: "HANDOUT_FORGE.ContextMenu.ShowPlayers",
+        icon: '<i class="fa-solid fa-eye"></i>',
+        condition: (li) => Boolean(game.user?.isGM && this.#resolvePageFromElement(li)),
+        callback: async (li) => {
+          const page = this.#resolvePageFromElement(li);
+          if (!page) return;
+          await openNativeShowDialog(page);
+        },
+      },
+      {
+        name: "HANDOUT_FORGE.ContextMenu.Duplicate",
+        icon: '<i class="fa-solid fa-copy"></i>',
+        condition: (li) => Boolean(this.document?.isOwner && this.#resolvePageFromElement(li)),
+        callback: async (li) => {
+          const page = this.#resolvePageFromElement(li);
+          if (!page) return;
+          await this.#duplicatePage(page);
+        },
+      },
+      {
+        name: "HANDOUT_FORGE.ContextMenu.Delete",
+        icon: '<i class="fa-solid fa-trash"></i>',
+        condition: (li) => Boolean(this.document?.isOwner && this.#resolvePageFromElement(li)),
+        callback: async (li) => {
+          const page = this.#resolvePageFromElement(li);
+          if (!page) return;
+          await this.#deletePageById(page.id);
+        },
+      },
+    ];
+  }
+
+  /**
+   * Fire Foundry's standard V13/V14 journal page context-menu hooks and return both the
+   * full option list and the subset injected by third-party modules.
+   * @returns {{allOptions: Array<object>, thirdPartyOptions: Array<object>}}
+   */
+  #collectPageContextMenuOptions() {
+    const baseOptions = this.#getBasePageContextOptions();
+    const baseRefs = new Set(baseOptions);
+    const allOptions = [...baseOptions];
+
+    for (const hookName of [
+      "getJournalEntryPageContextOptions",
+      "getJournalEntrySheetContextOptions",
+    ]) {
+      try {
+        Hooks.call(hookName, this, allOptions);
+      } catch (err) {
+        console.warn(`${MODULE_ID} | Error executing ${hookName} hook:`, err);
+      }
+    }
+
+    // Deduplicate any third-party entries that hooked both hook names
+    const seenThirdParty = new Set();
+    const dedupedAll = [];
+    const thirdPartyOptions = [];
+
+    for (const opt of allOptions) {
+      if (!opt || typeof opt !== "object") continue;
+      if (baseRefs.has(opt)) {
+        dedupedAll.push(opt);
+        continue;
+      }
+      const key = `${opt.name ?? ""}|${opt.icon ?? ""}`;
+      if (seenThirdParty.has(key)) continue;
+      seenThirdParty.add(key);
+      dedupedAll.push(opt);
+      thirdPartyOptions.push(opt);
+    }
+
+    return { allOptions: dedupedAll, thirdPartyOptions };
+  }
+
+  /**
+   * Attach Foundry's native V13/V14 `ContextMenu` (`jQuery: false`) to the Edit Mode page list.
+   * @param {HTMLElement} rootEl
+   */
+  #bindEditModePageContextMenu(rootEl) {
+    this._pageContextMenu?.close?.({ animate: false });
+    this._pageContextMenu = null;
+
+    if (!this._isEditMode || !game.user?.isGM) return;
+    const listEl = rootEl.querySelector(".hf-editor-page-list");
+    if (!listEl) return;
+
+    const ContextMenuCls =
+      foundry.applications?.ux?.ContextMenu?.implementation ??
+      foundry.applications?.ux?.ContextMenu;
+    if (!ContextMenuCls) return;
+
+    const { allOptions } = this.#collectPageContextMenuOptions();
+    this._pageContextMenu = new ContextMenuCls(listEl, ".hf-editor-page-item", allOptions, {
+      jQuery: false,
+      fixed: true,
+    });
+  }
+
+  /**
+   * Collect third-party module header controls and page context options for the active
+   * Handout View and conditionally display the compact "Module Actions" toolbar button.
+   * @param {HTMLElement} rootEl
+   */
+  #syncThirdPartyToolbarActions(rootEl) {
+    this.#closeModuleActionsMenu();
+    this._thirdPartyActions = [];
+
+    const wrapper = rootEl.querySelector(".hf-module-actions-wrapper");
+    const menuEl = wrapper?.querySelector(".hf-module-actions-menu");
+    if (!wrapper || !menuEl) return;
+
+    if (this._isEditMode || !game.user?.isGM || this._playerShowForced) {
+      wrapper.hidden = true;
+      menuEl.replaceChildren();
+      return;
+    }
+
+    // 1. Collect third-party ApplicationV2 header controls
+    const rawHeaderControls = [];
+    for (const hookName of [
+      "getHeaderControlsJournalEntrySheet",
+      "getHeaderControlsHandoutForgeSheet",
+      "getHeaderControlsDocumentSheetV2",
+      "getHeaderControlsApplicationV2",
+    ]) {
+      try {
+        Hooks.callAll(hookName, this, rawHeaderControls);
+      } catch (err) {
+        console.warn(`${MODULE_ID} | Error executing ${hookName} hook:`, err);
+      }
+    }
+    const headerActions = filterThirdPartyHeaderControls(rawHeaderControls, this);
+
+    // 2. Collect third-party page context-menu options for currently displayed page(s)
+    const { thirdPartyOptions } = this.#collectPageContextMenuOptions();
+    const visiblePageTargets = [];
+    const seenPageIds = new Set();
+
+    for (const article of rootEl.querySelectorAll("article.journal-entry-page[data-page-id]")) {
+      const pageId = article.dataset.pageId;
+      if (!pageId || seenPageIds.has(pageId)) continue;
+      const pageDoc = this.document?.pages?.get(pageId);
+      if (!pageDoc) continue;
+      seenPageIds.add(pageId);
+      visiblePageTargets.push({ pageId, pageDoc, element: article });
+    }
+
+    const pageActions = [];
+    const multiPageVisible = visiblePageTargets.length > 1;
+
+    for (const { pageId, pageDoc, element } of visiblePageTargets) {
+      for (const opt of thirdPartyOptions) {
+        if (typeof opt.callback !== "function") continue;
+        if (opt.condition === false) continue;
+        if (typeof opt.condition === "function") {
+          try {
+            if (!opt.condition(element)) continue;
+          } catch {
+            continue;
+          }
+        }
+        const label = localizeLabel(opt.name || "");
+        if (!label) continue;
+
+        pageActions.push({
+          id: `hf-ext-page-${pageId}-${pageActions.length}`,
+          group: multiPageVisible
+            ? game.i18n.format("HANDOUT_FORGE.ContextMenu.PageGroup", { name: pageDoc.name })
+            : "page",
+          pageId,
+          label,
+          icon: opt.icon || "",
+          run: async () => opt.callback(element),
+        });
+      }
+    }
+
+    const combined = [...headerActions, ...pageActions];
+    this._thirdPartyActions = combined;
+
+    if (combined.length === 0) {
+      wrapper.hidden = true;
+      menuEl.replaceChildren();
+      return;
+    }
+
+    // Build clean, XSS-safe dropdown menu DOM
+    menuEl.replaceChildren();
+    const showGroupHeaders = headerActions.length > 0 && pageActions.length > 0 || multiPageVisible;
+    let lastGroup = null;
+
+    for (const item of combined) {
+      if (showGroupHeaders && item.group !== lastGroup) {
+        lastGroup = item.group;
+        const groupHeader = document.createElement("div");
+        groupHeader.className = "hf-module-actions-group";
+        groupHeader.textContent =
+          item.group === "journal"
+            ? game.i18n.localize("HANDOUT_FORGE.ContextMenu.JournalGroup")
+            : item.group === "page"
+              ? visiblePageTargets[0]?.pageDoc?.name ?? ""
+              : item.group;
+        if (groupHeader.textContent) menuEl.appendChild(groupHeader);
+      }
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hf-module-action-item";
+      btn.setAttribute("role", "menuitem");
+      btn.appendChild(createSafeIconElement(item.icon));
+
+      const span = document.createElement("span");
+      span.textContent = item.label;
+      btn.appendChild(span);
+
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.#closeModuleActionsMenu();
+        try {
+          await item.run(ev, btn);
+        } catch (err) {
+          console.error(`${MODULE_ID} | Error executing module action "${item.label}":`, err);
+        }
+      });
+
+      menuEl.appendChild(btn);
+    }
+
+    wrapper.hidden = false;
+  }
+
+  /**
+   * Close the Handout View third-party Module Actions dropdown if open.
+   */
+  #closeModuleActionsMenu() {
+    if (this._dismissModuleActionsHandler) {
+      document.removeEventListener("pointerdown", this._dismissModuleActionsHandler, true);
+      document.removeEventListener("keydown", this._dismissModuleActionsHandler, true);
+      this._dismissModuleActionsHandler = null;
+    }
+    const wrapper = this.element?.querySelector(".hf-module-actions-wrapper");
+    const btn = wrapper?.querySelector(".hf-ctrl-module-actions");
+    const menu = wrapper?.querySelector(".hf-module-actions-menu");
+    if (menu) menu.hidden = true;
+    if (btn) {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  /**
+   * Open Foundry's native DocumentOwnershipConfig (ApplicationV2) for a specific JournalEntryPage.
+   * @param {JournalEntryPage} page
+   */
+  async #openPageOwnershipConfig(page) {
+    if (!page) return;
+    const OwnershipConfigCls =
+      foundry.applications?.apps?.DocumentOwnershipConfig ??
+      globalThis.DocumentOwnershipConfig;
+    if (!OwnershipConfigCls) return;
+    const app = new OwnershipConfigCls({ document: page });
+    await app.render({ force: true });
+  }
+
+  /**
+   * Duplicate a JournalEntryPage within this JournalEntry.
+   * @param {JournalEntryPage} page
+   */
+  async #duplicatePage(page) {
+    if (!page || !this.document?.isOwner) return;
+    const cloneData = typeof page.toObject === "function" ? page.toObject() : { ...page };
+    delete cloneData._id;
+    cloneData.name = game.i18n.format("HANDOUT_FORGE.ContextMenu.DuplicateName", {
+      name: page.name,
+    });
+    cloneData.sort = (page.sort ?? 0) + 1;
+
+    const created = await this.document.createEmbeddedDocuments("JournalEntryPage", [cloneData]);
+    if (created?.[0]) {
+      this._selectedEditPageId = created[0].id;
+      await this.render();
+    }
+  }
+
+  /**
+   * Prompt and delete a JournalEntryPage by ID.
+   * @param {string} pageId
+   */
+  async #deletePageById(pageId) {
+    const page = this.document?.pages?.get(pageId);
+    if (!page) return;
+
+    const DialogV2 = foundry.applications?.api?.DialogV2;
+    let confirmed = false;
+    if (DialogV2?.confirm) {
+      confirmed = await DialogV2.confirm({
+        window: {
+          title: game.i18n.localize("HANDOUT_FORGE.Editor.DeletePageConfirmTitle"),
+        },
+        content: `<p>${game.i18n.format("HANDOUT_FORGE.Editor.DeletePageConfirmContent", {
+          name: foundry.utils.escapeHTML(page.name),
+        })}</p>`,
+        rejectClose: false,
+      });
+    } else {
+      confirmed = window.confirm(
+        game.i18n.format("HANDOUT_FORGE.Editor.DeletePageConfirmContent", { name: page.name })
+      );
+    }
+
+    if (!confirmed) return;
+    await page.delete();
+    if (this._selectedEditPageId === pageId) {
+      this._selectedEditPageId = null;
+    }
+    await this.render();
+  }
+
   /* ------------------------------------------------------------------------ */
   /*  ApplicationV2 Action Handlers                                           */
   /* ------------------------------------------------------------------------ */
@@ -565,21 +1100,37 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
   static async #onShowPlayers(event, target) {
     event.preventDefault();
     if (!game.user?.isGM || !this.document) return;
+    await openNativeShowDialog(this.document);
+  }
 
-    // Broadcast via module socket so all player clients open directly in HandoutForgeSheet
-    // at the current leaf index in frameless handout mode
-    game.socket?.emit(`module.${MODULE_ID}`, {
-      action: "showHandout",
-      journalId: this.document.id,
-      journalUuid: this.document.uuid,
-      leafIndex: this._currentPageIndex,
-    });
+  static #onToggleModuleActions(event, target) {
+    event.preventDefault();
+    event.stopPropagation();
 
-    ui.notifications?.info(
-      game.i18n.format("HANDOUT_FORGE.Settings.ShownToPlayersNotification", {
-        name: this.document.name,
-      })
-    );
+    const wrapper = this.element?.querySelector(".hf-module-actions-wrapper");
+    const menu = wrapper?.querySelector(".hf-module-actions-menu");
+    const btn = wrapper?.querySelector(".hf-ctrl-module-actions");
+    if (!wrapper || !menu || !btn) return;
+
+    const isOpening = menu.hidden;
+    this.#closeModuleActionsMenu();
+    if (!isOpening) return;
+
+    menu.hidden = false;
+    btn.classList.add("active");
+    btn.setAttribute("aria-expanded", "true");
+
+    this._dismissModuleActionsHandler = (ev) => {
+      if (ev.type === "keydown") {
+        if (ev.key === "Escape") this.#closeModuleActionsMenu();
+        return;
+      }
+      if (!wrapper.contains(ev.target)) {
+        this.#closeModuleActionsMenu();
+      }
+    };
+    document.addEventListener("pointerdown", this._dismissModuleActionsHandler, true);
+    document.addEventListener("keydown", this._dismissModuleActionsHandler, true);
   }
 
   static async #onCloseSheet(event, target) {
@@ -795,33 +1346,6 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
 
   static async #onDeletePage(event, target) {
     event.preventDefault();
-    const pageId = target.dataset.pageId;
-    const page = this.document?.pages?.get(pageId);
-    if (!page) return;
-
-    const DialogV2 = foundry.applications?.api?.DialogV2;
-    let confirmed = false;
-    if (DialogV2?.confirm) {
-      confirmed = await DialogV2.confirm({
-        window: {
-          title: game.i18n.localize("HANDOUT_FORGE.Editor.DeletePageConfirmTitle"),
-        },
-        content: `<p>${game.i18n.format("HANDOUT_FORGE.Editor.DeletePageConfirmContent", {
-          name: foundry.utils.escapeHTML(page.name),
-        })}</p>`,
-        rejectClose: false,
-      });
-    } else {
-      confirmed = window.confirm(
-        game.i18n.format("HANDOUT_FORGE.Editor.DeletePageConfirmContent", { name: page.name })
-      );
-    }
-
-    if (!confirmed) return;
-    await page.delete();
-    if (this._selectedEditPageId === pageId) {
-      this._selectedEditPageId = null;
-    }
-    await this.render();
+    await this.#deletePageById(target.dataset.pageId);
   }
 }

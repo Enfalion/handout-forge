@@ -40,6 +40,20 @@
             <i class="fa-solid fa-pen-to-square"></i>
           {{/if}}
         </button>
+
+        {{#unless isEditMode}}
+          <div class="hf-module-actions-wrapper" hidden>
+            <button type="button"
+                    class="hf-ctrl-btn hf-ctrl-module-actions"
+                    data-action="toggleModuleActions"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    title="{{localize 'HANDOUT_FORGE.Header.ModuleActions'}}">
+              <i class="fa-solid fa-puzzle-piece"></i>
+            </button>
+            <div class="hf-module-actions-menu" role="menu" hidden></div>
+          </div>
+        {{/unless}}
       {{/if}}
 
       <button type="button"
@@ -80,7 +94,10 @@
 
         <ol class="hf-editor-page-list">
           {{#each rawPages}}
-            <li class="hf-editor-page-item {{#if this.isSelected}}active{{/if}}" data-page-id="{{this.id}}">
+            <li class="hf-editor-page-item directory-item {{#if this.isSelected}}active{{/if}}"
+                data-page-id="{{this.id}}"
+                data-document-id="{{this.id}}"
+                data-entry-id="{{this.id}}">
               <button type="button" class="hf-editor-page-select" data-action="selectEditPage" data-page-id="{{this.id}}">
                 <i class="fa-solid {{#if this.isImage}}fa-image{{else}}fa-file-lines{{/if}}"></i>
                 <span class="hf-editor-page-name">{{this.name}}</span>
@@ -181,7 +198,10 @@
             <div class="hf-scroll-content-flow">
               {{#if hasPages}}
                 {{#each rawPages}}
-                  <article class="hf-scroll-section journal-entry-page" data-page-id="{{this.id}}">
+                  <article class="hf-scroll-section journal-entry-page"
+                           data-page-id="{{this.id}}"
+                           data-document-id="{{this.id}}"
+                           data-entry-id="{{this.id}}">
                     {{#if ../canEditPages}}
                       <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{this.id}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
                         <i class="fa-solid fa-feather-pointed"></i>
@@ -253,7 +273,10 @@
                       </ol>
                     </div>
                   {{else}}
-                    <article class="hf-leaf-article journal-entry-page" data-page-id="{{leftLeaf.pageId}}">
+                    <article class="hf-leaf-article journal-entry-page"
+                             data-page-id="{{leftLeaf.pageId}}"
+                             data-document-id="{{leftLeaf.pageId}}"
+                             data-entry-id="{{leftLeaf.pageId}}">
                       {{#if (and canEditPages leftLeaf.isFirstChunk)}}
                         <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{leftLeaf.pageId}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
                           <i class="fa-solid fa-feather-pointed"></i>
@@ -305,7 +328,10 @@
                       </ol>
                     </div>
                   {{else}}
-                    <article class="hf-leaf-article journal-entry-page" data-page-id="{{rightLeaf.pageId}}">
+                    <article class="hf-leaf-article journal-entry-page"
+                             data-page-id="{{rightLeaf.pageId}}"
+                             data-document-id="{{rightLeaf.pageId}}"
+                             data-entry-id="{{rightLeaf.pageId}}">
                       {{#if (and canEditPages rightLeaf.isFirstChunk)}}
                         <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{rightLeaf.pageId}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
                           <i class="fa-solid fa-feather-pointed"></i>
@@ -417,7 +443,10 @@
                     </ol>
                   </div>
                 {{else}}
-                  <article class="hf-leaf-article {{#if isNewspaperLayout}}hf-newspaper-article{{/if}} journal-entry-page" data-page-id="{{currentLeaf.pageId}}">
+                  <article class="hf-leaf-article {{#if isNewspaperLayout}}hf-newspaper-article{{/if}} journal-entry-page"
+                           data-page-id="{{currentLeaf.pageId}}"
+                           data-document-id="{{currentLeaf.pageId}}"
+                           data-entry-id="{{currentLeaf.pageId}}">
                     {{#if (and canEditPages currentLeaf.isFirstChunk)}}
                       <button type="button" class="hf-inline-page-edit" data-action="openNativePageEditor" data-page-id="{{currentLeaf.pageId}}" title="{{localize 'HANDOUT_FORGE.Header.EditPage'}}">
                         <i class="fa-solid fa-feather-pointed"></i>

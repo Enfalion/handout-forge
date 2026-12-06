@@ -36,6 +36,7 @@
   - **Show Players:** Opens the handout directly for all connected players in the configured frameless handout view at your current page—without Foundry window chrome or editing controls.
   - **GM Edit Toggle:** Switch effortlessly between the atmospheric handout view and the structured editing mode via a subtle floating header button.
   - **Full Foundry Enricher Support:** Supports `@UUID[...]` content links, GM-only `Secret` blocks, inline dice rolls, and embedded images via `TextEditor.enrichHTML`.
+  - **Per-Page Controls & Third-Party Module Compatibility:** Includes native Show Players dialogs, Edit Mode right-click page context menus (ownership, show, duplicate, delete), and automatic support for third-party journal module context/header hooks via a conditional Module Actions menu.
 - **Modern Foundry V13 & V14 Architecture:**
   - Built 100% on `ApplicationV2`, `HandlebarsApplicationMixin`, `JournalEntrySheet`, and `DocumentSheetConfig.registerSheet` with pure Vanilla JavaScript and modern CSS.
 - **Full Localization:** English (`en`) and German (`de`).

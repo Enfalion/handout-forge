@@ -9,7 +9,18 @@
       "ShowPlayers": "Show Players",
       "Close": "Close Handout",
       "TableOfContents": "Table of Contents",
-      "EditPage": "Edit Page"
+      "EditPage": "Edit Page",
+      "ModuleActions": "Module Actions"
+    },
+    "ContextMenu": {
+      "EditPage": "Edit / Select Page",
+      "ConfigureOwnership": "Configure Ownership",
+      "ShowPlayers": "Show Players",
+      "Duplicate": "Duplicate",
+      "Delete": "Delete",
+      "DuplicateName": "{name} (Copy)",
+      "PageGroup": "Page: {name}",
+      "JournalGroup": "Journal Actions"
     },
     "Navigation": {
       "PrevPage": "Previous Page",

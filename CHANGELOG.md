@@ -2,6 +2,19 @@
 
 All notable changes to **Handout Forge** are documented in this file.
 
+## [v1.2.0] - 2026-12-06
+
+### Added
+- **Native Page Right-Click Context Menu in GM Edit Mode:** Attached Foundry V13/V14 `ContextMenu` (`jQuery: false`) to every page entry in Edit Mode with **Edit / Select Page**, **Configure Ownership** (`DocumentOwnershipConfig`), **Show Players** (`Journal.showDialog`), **Duplicate**, and **Delete**.
+- **Third-Party Journal Module Compatibility:**
+  - Fires standard Foundry V13/V14 journal page context-menu hooks (`getJournalEntryPageContextOptions` / `getJournalEntrySheetContextOptions`) so third-party modules automatically appear in the Edit Mode right-click menu.
+  - Added a conditional **Module Actions** toolbar button and dropdown in Handout View that appears only when third-party modules inject extra header controls (`getHeaderControls*`) or page context options for the active journal/page, allowing GMs to run them without leaving Handout View.
+- **Full EN/DE Localization:** Localized all new context menu and third-party module action UI labels in `lang/en.json` and `lang/de.json`.
+
+### Fixed
+- **Numeric `compatibility` Values in `module.json`:** Updated `compatibility.minimum` (`13`) and `compatibility.verified` (`14`) to numeric values and updated `.github/workflows/release.yml` to preserve numeric compatibility fields across automated releases.
+- **Native "Show Players" Dialog:** Wired the header **Show Players** button in both Handout View and Edit Mode to Foundry's native `foundry.documents.collections.Journal.showDialog(this.document)` dialog (with direct jump support when a specific page is shown via `options.pageId`).
+
 ## [v1.1.1] - 2026-12-03
 
 ### Fixed

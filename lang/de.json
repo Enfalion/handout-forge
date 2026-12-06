@@ -9,7 +9,18 @@
       "ShowPlayers": "Spielern zeigen",
       "Close": "Handout schließen",
       "TableOfContents": "Inhaltsverzeichnis",
-      "EditPage": "Seite bearbeiten"
+      "EditPage": "Seite bearbeiten",
+      "ModuleActions": "Modul-Aktionen"
+    },
+    "ContextMenu": {
+      "EditPage": "Seite bearbeiten / auswählen",
+      "ConfigureOwnership": "Berechtigungen konfigurieren",
+      "ShowPlayers": "Spielern zeigen",
+      "Duplicate": "Duplizieren",
+      "Delete": "Löschen",
+      "DuplicateName": "{name} (Kopie)",
+      "PageGroup": "Seite: {name}",
+      "JournalGroup": "Tagebuch-Aktionen"
     },
     "Navigation": {
       "PrevPage": "Vorherige Seite",
