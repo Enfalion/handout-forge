@@ -361,7 +361,7 @@ registerLayout({
   baseWidth: 820,
   baseHeight: 820,
   supports: {
-    toc: false,
+    toc: true,
     pageNumbers: true,
     waxSeal: false,
     unrollAnimation: false,

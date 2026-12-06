@@ -1328,6 +1328,88 @@
   box-shadow: inset 0 0 12px var(--hf-datapad-glow);
 }
 
+/* Sci-Fi / Terminal Table of Contents styling inside Datapad layout */
+.hf-layout-datapad .hf-toc-container {
+  padding: 0.6em 0.4em;
+  font-family: "Courier New", Courier, var(--hf-font-family), monospace;
+}
+
+.hf-layout-datapad .hf-book-main-title {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  text-shadow: 0 0 12px var(--hf-datapad-glow);
+}
+
+.hf-layout-datapad .hf-ornament-rule {
+  mask-image: none;
+  -webkit-mask-image: none;
+  height: 2px;
+  width: 100%;
+  margin: 0.4em auto 1em;
+  background: linear-gradient(90deg, transparent, var(--hf-accent-color), transparent);
+  box-shadow: 0 0 8px var(--hf-datapad-glow);
+}
+
+.hf-layout-datapad .hf-toc-heading {
+  text-align: left;
+  padding: 0 0 0.45em;
+  border-bottom: 1px solid var(--hf-border-color);
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 8px var(--hf-datapad-glow);
+}
+
+.hf-layout-datapad .hf-toc-heading::before {
+  content: "> ";
+  color: var(--hf-heading-color);
+}
+
+.hf-layout-datapad .hf-toc-list {
+  gap: 0.35em;
+}
+
+.hf-layout-datapad .hf-toc-link {
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hf-layout-datapad .hf-toc-link::before {
+  content: "›";
+  color: var(--hf-accent-color);
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.hf-layout-datapad .hf-toc-link:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--hf-accent-color);
+  box-shadow: 0 0 10px var(--hf-datapad-glow);
+  color: var(--hf-heading-color);
+}
+
+.hf-layout-datapad .hf-toc-dots {
+  border-bottom-style: dashed;
+  opacity: 0.55;
+}
+
+.hf-layout-datapad .hf-toc-num {
+  text-shadow: 0 0 6px var(--hf-datapad-glow);
+}
+
+.hf-layout-datapad .hf-back-to-toc,
+.hf-layout-datapad .hf-inline-page-edit {
+  color: var(--hf-accent-color);
+  opacity: 0.55;
+  text-shadow: 0 0 6px var(--hf-datapad-glow);
+}
+
+.hf-layout-datapad .hf-back-to-toc:hover,
+.hf-layout-datapad .hf-inline-page-edit:hover {
+  opacity: 1;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Page-Turn Navigation Buttons & Turn Animation                             */
 /* -------------------------------------------------------------------------- */

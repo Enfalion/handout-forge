@@ -2,6 +2,17 @@
 
 All notable changes to **Handout Forge** are documented in this file.
 
+## [v1.2.2] - 2026-12-06
+
+### Fixed
+- **Foundry V14 & V13 ContextMenuEntry Compatibility (Investigation Board & Third-Party Page Modules):**
+  - Updated Handout Forge's third-party page context-option pipeline to generically support **both** Foundry V14 `ContextMenuEntry` fields (`label`, `icon` class string, `visible(li)`, `onClick(event, li)`) and Foundry V13 fields (`name`, `icon` HTML string, `condition(li)`, `callback(li)`).
+  - Third-party modules using the Foundry V14 schema on `getJournalEntryPageContextOptions` (such as Investigation Board's *"Text to Document Note"*, *"Discovered by Players"*, and *"Hide from Players"*) now appear and execute cleanly in both the Handout View Module Actions menu (for GMs and Players when permitted) and the GM Edit Mode right-click menu.
+  - Emits generation-appropriate base Edit Mode context-menu entries (V14 `label`/`visible`/`onClick` on V14+, V13 `name`/`condition`/`callback` on V13) for zero deprecation warnings across both versions, and refreshes available actions dynamically after execution and on page turns.
+- **Digital Tablet / Datapad Table of Contents (`datapad`):**
+  - Enabled `supports.toc = true` on the `datapad` layout so the Table of Contents renders properly when *Show Table of Contents* is active, styled with a matching sci-fi terminal directory aesthetic and full page-jump navigation.
+- **Packaging & Repository Hygiene:** Excluded `external/` in `.gitignore` and `.github/workflows/release.yml`.
+
 ## [v1.2.1] - 2026-12-06
 
 ### Fixed

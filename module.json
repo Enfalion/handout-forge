@@ -2,7 +2,7 @@
   "id": "handout-forge",
   "title": "Handout Forge",
   "description": "Atmospheric journal handouts for Foundry VTT (books, letters, scrolls, stone tablets, wooden plaques, vintage newspapers, and sci-fi datapads) with dynamic auto-pagination, custom FilePicker textures, and material audio feedback.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "compatibility": {
     "minimum": 13,
     "verified": 14
@@ -34,7 +34,7 @@
   "socket": true,
   "url": "https://github.com/Enfalion/handout-forge",
   "manifest": "https://github.com/Enfalion/handout-forge/releases/latest/download/module.json",
-  "download": "https://github.com/Enfalion/handout-forge/releases/download/v1.2.1/module.zip",
+  "download": "https://github.com/Enfalion/handout-forge/releases/download/v1.2.2/module.zip",
   "license": "LICENSE",
   "readme": "README.md",
   "changelog": "CHANGELOG.md",

@@ -132,8 +132,75 @@ const CORE_PAGE_CONTEXT_FALLBACK_LABELS = new Set([
 ]);
 
 /**
+ * Extract the raw label string from either a Foundry V14 ContextMenuEntry (`label`)
+ * or a Foundry V13 ContextMenuEntry (`name`).
+ * @param {object} opt
+ * @returns {string}
+ */
+export function getContextOptionRawLabel(opt) {
+  if (!opt || typeof opt !== "object") return "";
+  if (typeof opt.label === "string" && opt.label.trim()) return opt.label.trim();
+  if (typeof opt.name === "string" && opt.name.trim()) return opt.name.trim();
+  return "";
+}
+
+/**
+ * Evaluate whether a Foundry V13 (`condition`) or V14 (`visible`) ContextMenuEntry
+ * is visible for the given target element, with `this` bound to the sheet instance.
+ * @param {object} opt
+ * @param {object} sheetInstance
+ * @param {HTMLElement} target
+ * @returns {boolean}
+ */
+export function evaluateContextOptionVisibility(opt, sheetInstance, target) {
+  if (!opt || typeof opt !== "object") return false;
+  if (opt.visible === false || opt.condition === false) return false;
+
+  const predicate =
+    typeof opt.visible === "function"
+      ? opt.visible
+      : typeof opt.condition === "function"
+        ? opt.condition
+        : null;
+
+  if (!predicate) return true;
+  try {
+    return Boolean(predicate.call(sheetInstance, target));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Invoke either a Foundry V14 ContextMenuEntry (`onClick(event, target)`)
+ * or a Foundry V13 ContextMenuEntry (`callback(target)`), with `this` bound to the sheet.
+ * @param {object} opt
+ * @param {object} sheetInstance
+ * @param {Event|null} event
+ * @param {HTMLElement} target
+ */
+export async function invokeContextOption(opt, sheetInstance, event, target) {
+  if (typeof opt?.onClick === "function") {
+    return opt.onClick.call(sheetInstance, event, target);
+  }
+  if (typeof opt?.callback === "function") {
+    return opt.callback.call(sheetInstance, target);
+  }
+}
+
+/**
+ * Determine whether a ContextMenuEntry has an executable click handler (`onClick` or `callback`).
+ * @param {object} opt
+ * @returns {boolean}
+ */
+function hasContextOptionHandler(opt) {
+  return typeof opt?.onClick === "function" || typeof opt?.callback === "function";
+}
+
+/**
  * Determine whether a page context-menu entry is a built-in Foundry core / Handout Forge
  * action rather than a third-party module action.
+ * Supports both V14 (`opt.label`) and V13 (`opt.name`) entry schemas.
  * @param {object} opt
  * @param {Set<object>} [baseRefs]
  * @returns {boolean}
@@ -142,7 +209,7 @@ export function isCorePageContextOption(opt, baseRefs = null) {
   if (!opt || typeof opt !== "object") return true;
   if (baseRefs?.has(opt)) return true;
 
-  const rawName = typeof opt.name === "string" ? opt.name.trim() : "";
+  const rawName = getContextOptionRawLabel(opt);
   if (!rawName) return true;
   if (CORE_PAGE_CONTEXT_KEYS.includes(rawName)) return true;
 
@@ -862,69 +929,90 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
   }
 
   /**
-   * Build the standard Foundry JournalEntryPage context-menu actions for GM Edit Mode.
+   * Build the standard Foundry JournalEntryPage context-menu actions for GM Edit Mode,
+   * using V14 (`label`, `visible`, `onClick`) on Foundry V14+ and V13 (`name`, `condition`,
+   * `callback`) on Foundry V13 for zero deprecation warnings.
    * @returns {Array<object>}
    */
   #getBasePageContextOptions() {
+    const isV14Plus = Number(game.release?.generation ?? 13) >= 14;
+    const makeEntry = (key, iconClass, predicate, handler) => {
+      if (isV14Plus) {
+        return {
+          label: key,
+          icon: iconClass,
+          visible: (li) => predicate(li),
+          onClick: async (event, li) => handler(li),
+        };
+      }
+      return {
+        name: key,
+        icon: `<i class="${iconClass}"></i>`,
+        condition: (li) => predicate(li),
+        callback: async (li) => handler(li),
+      };
+    };
+
     return [
-      {
-        name: "HANDOUT_FORGE.ContextMenu.EditPage",
-        icon: '<i class="fa-solid fa-pen-to-square"></i>',
-        condition: (li) => Boolean(this.#resolvePageFromElement(li)),
-        callback: async (li) => {
+      makeEntry(
+        "HANDOUT_FORGE.ContextMenu.EditPage",
+        "fa-solid fa-pen-to-square",
+        (li) => Boolean(this.#resolvePageFromElement(li)),
+        async (li) => {
           const page = this.#resolvePageFromElement(li);
           if (!page) return;
           this._selectedEditPageId = page.id;
           await this.render();
-        },
-      },
-      {
-        name: "HANDOUT_FORGE.ContextMenu.ConfigureOwnership",
-        icon: '<i class="fa-solid fa-lock"></i>',
-        condition: (li) => Boolean(game.user?.isGM && this.#resolvePageFromElement(li)),
-        callback: async (li) => {
+        }
+      ),
+      makeEntry(
+        "HANDOUT_FORGE.ContextMenu.ConfigureOwnership",
+        "fa-solid fa-lock",
+        (li) => Boolean(game.user?.isGM && this.#resolvePageFromElement(li)),
+        async (li) => {
           const page = this.#resolvePageFromElement(li);
           if (!page) return;
           await this.#openPageOwnershipConfig(page);
-        },
-      },
-      {
-        name: "HANDOUT_FORGE.ContextMenu.ShowPlayers",
-        icon: '<i class="fa-solid fa-eye"></i>',
-        condition: (li) => Boolean(game.user?.isGM && this.#resolvePageFromElement(li)),
-        callback: async (li) => {
+        }
+      ),
+      makeEntry(
+        "HANDOUT_FORGE.ContextMenu.ShowPlayers",
+        "fa-solid fa-eye",
+        (li) => Boolean(game.user?.isGM && this.#resolvePageFromElement(li)),
+        async (li) => {
           const page = this.#resolvePageFromElement(li);
           if (!page) return;
           await openNativeShowDialog(page);
-        },
-      },
-      {
-        name: "HANDOUT_FORGE.ContextMenu.Duplicate",
-        icon: '<i class="fa-solid fa-copy"></i>',
-        condition: (li) => Boolean(this.document?.isOwner && this.#resolvePageFromElement(li)),
-        callback: async (li) => {
+        }
+      ),
+      makeEntry(
+        "HANDOUT_FORGE.ContextMenu.Duplicate",
+        "fa-solid fa-copy",
+        (li) => Boolean(this.document?.isOwner && this.#resolvePageFromElement(li)),
+        async (li) => {
           const page = this.#resolvePageFromElement(li);
           if (!page) return;
           await this.#duplicatePage(page);
-        },
-      },
-      {
-        name: "HANDOUT_FORGE.ContextMenu.Delete",
-        icon: '<i class="fa-solid fa-trash"></i>',
-        condition: (li) => Boolean(this.document?.isOwner && this.#resolvePageFromElement(li)),
-        callback: async (li) => {
+        }
+      ),
+      makeEntry(
+        "HANDOUT_FORGE.ContextMenu.Delete",
+        "fa-solid fa-trash",
+        (li) => Boolean(this.document?.isOwner && this.#resolvePageFromElement(li)),
+        async (li) => {
           const page = this.#resolvePageFromElement(li);
           if (!page) return;
           await this.#deletePageById(page.id);
-        },
-      },
+        }
+      ),
     ];
   }
 
   /**
    * Query Foundry V13/V14's native `JournalEntrySheet` page context-menu pipeline and
    * standard/legacy hooks, returning both the full Edit Mode menu list and the filtered
-   * third-party-only page options.
+   * third-party-only page options. Supports both V14 (`label`/`visible`/`onClick`) and
+   * V13 (`name`/`condition`/`callback`) third-party ContextMenuEntry shapes.
    * @returns {{allOptions: Array<object>, thirdPartyOptions: Array<object>}}
    */
   #collectPageContextMenuOptions() {
@@ -971,37 +1059,52 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
     for (const opt of probeOptions) {
       if (!opt || typeof opt !== "object") continue;
       if (isCorePageContextOption(opt, baseRefs)) continue;
-      const key = `${opt.name ?? ""}|${opt.icon ?? ""}`;
+      const rawLabel = getContextOptionRawLabel(opt);
+      const key = `${rawLabel}|${opt.icon ?? ""}`;
       if (seenThirdParty.has(key)) continue;
       seenThirdParty.add(key);
       thirdPartyOptions.push(opt);
     }
 
-    // Wrap third-party entries for Edit Mode ContextMenu so right-clicked sidebar <li> items
-    // also provide hybrid jQuery-compatible helpers and sheet `this` binding
-    const wrappedThirdPartyForEdit = thirdPartyOptions.map((opt) => ({
-      ...opt,
-      condition:
-        typeof opt.condition === "function"
-          ? (li) => {
-              const page = this.#resolvePageFromElement(li);
-              const target = augmentPageTargetElement(li, this.document, page);
-              try {
-                return Boolean(opt.condition.call(this, target));
-              } catch {
-                return false;
-              }
-            }
-          : opt.condition,
-      callback:
-        typeof opt.callback === "function"
-          ? (li) => {
-              const page = this.#resolvePageFromElement(li);
-              const target = augmentPageTargetElement(li, this.document, page);
-              return opt.callback.call(this, target);
-            }
-          : opt.callback,
-    }));
+    // Adapt third-party entries for Edit Mode ContextMenu to match the active Foundry generation
+    // while augmenting right-clicked <li> items with hybrid DOM + jQuery-compatible helpers
+    const isV14Plus = Number(game.release?.generation ?? 13) >= 14;
+    const wrappedThirdPartyForEdit = thirdPartyOptions.map((opt) => {
+      const rawLabel = getContextOptionRawLabel(opt);
+      const rawIcon = typeof opt.icon === "string" ? opt.icon.trim() : "";
+      const v13Icon = rawIcon
+        ? rawIcon.startsWith("<")
+          ? rawIcon
+          : `<i class="${rawIcon}"></i>`
+        : '<i class="fa-solid fa-puzzle-piece"></i>';
+
+      const checkVisible = (li) => {
+        const page = this.#resolvePageFromElement(li);
+        const target = augmentPageTargetElement(li, this.document, page);
+        return evaluateContextOptionVisibility(opt, this, target);
+      };
+
+      const runAction = (event, li) => {
+        const page = this.#resolvePageFromElement(li);
+        const target = augmentPageTargetElement(li, this.document, page);
+        return invokeContextOption(opt, this, event, target);
+      };
+
+      if (isV14Plus) {
+        return {
+          label: rawLabel,
+          icon: rawIcon || "fa-solid fa-puzzle-piece",
+          visible: checkVisible,
+          onClick: runAction,
+        };
+      }
+      return {
+        name: rawLabel,
+        icon: v13Icon,
+        condition: checkVisible,
+        callback: (li) => runAction(null, li),
+      };
+    });
 
     return {
       allOptions: [...baseOptions, ...wrappedThirdPartyForEdit],
@@ -1090,16 +1193,10 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
       const syntheticTarget = createSyntheticPageTarget(this.document, pageDoc);
 
       for (const opt of thirdPartyOptions) {
-        if (typeof opt.callback !== "function") continue;
-        if (opt.condition === false) continue;
-        if (typeof opt.condition === "function") {
-          try {
-            if (!opt.condition.call(this, syntheticTarget)) continue;
-          } catch {
-            continue;
-          }
-        }
-        const rawLabel = localizeLabel(opt.name || "");
+        if (!hasContextOptionHandler(opt)) continue;
+        if (!evaluateContextOptionVisibility(opt, this, syntheticTarget)) continue;
+
+        const rawLabel = localizeLabel(getContextOptionRawLabel(opt));
         if (!rawLabel) continue;
 
         const displayLabel = multiPageVisible ? `${pageDoc.name}: ${rawLabel}` : rawLabel;
@@ -1112,9 +1209,9 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
           pageId,
           label: displayLabel,
           icon: opt.icon || "",
-          run: async () => {
+          run: async (ev) => {
             const freshTarget = createSyntheticPageTarget(this.document, pageDoc);
-            return opt.callback.call(this, freshTarget);
+            return invokeContextOption(opt, this, ev, freshTarget);
           },
         });
       }
@@ -1167,6 +1264,9 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
           await item.run(ev, btn);
         } catch (err) {
           console.error(`${MODULE_ID} | Error executing module action "${item.label}":`, err);
+        }
+        if (this.rendered && this.element) {
+          this.#syncThirdPartyToolbarActions(this.element);
         }
       });
 

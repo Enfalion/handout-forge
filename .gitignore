@@ -1,5 +1,6 @@
 # Reference analysis directory (never commit or push)
 refs/
+external/
 BUILD_INSTRUCTIONS.md
 
 # Dependencies & Build artifacts
