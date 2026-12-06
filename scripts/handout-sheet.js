@@ -101,6 +101,146 @@ function createSafeIconElement(iconInput) {
 }
 
 /**
+ * Core Foundry & Handout Forge page context-menu localization keys / labels that are already
+ * handled natively by Handout Forge and should be excluded when collecting third-party actions.
+ */
+const CORE_PAGE_CONTEXT_KEYS = [
+  "JOURNAL.ActionEdit",
+  "JOURNAL.EditPage",
+  "OWNERSHIP.Configure",
+  "JOURNAL.ActionOwnership",
+  "JOURNAL.ActionShow",
+  "JOURNAL.ShowPlayers",
+  "SIDEBAR.Duplicate",
+  "JOURNAL.ActionDuplicate",
+  "SIDEBAR.Delete",
+  "JOURNAL.ActionDelete",
+  "HANDOUT_FORGE.ContextMenu.EditPage",
+  "HANDOUT_FORGE.ContextMenu.ConfigureOwnership",
+  "HANDOUT_FORGE.ContextMenu.ShowPlayers",
+  "HANDOUT_FORGE.ContextMenu.Duplicate",
+  "HANDOUT_FORGE.ContextMenu.Delete",
+];
+
+const CORE_PAGE_CONTEXT_FALLBACK_LABELS = new Set([
+  "edit",
+  "edit page",
+  "configure ownership",
+  "show players",
+  "duplicate",
+  "delete",
+]);
+
+/**
+ * Determine whether a page context-menu entry is a built-in Foundry core / Handout Forge
+ * action rather than a third-party module action.
+ * @param {object} opt
+ * @param {Set<object>} [baseRefs]
+ * @returns {boolean}
+ */
+export function isCorePageContextOption(opt, baseRefs = null) {
+  if (!opt || typeof opt !== "object") return true;
+  if (baseRefs?.has(opt)) return true;
+
+  const rawName = typeof opt.name === "string" ? opt.name.trim() : "";
+  if (!rawName) return true;
+  if (CORE_PAGE_CONTEXT_KEYS.includes(rawName)) return true;
+
+  const normalizedLabel = localizeLabel(rawName).trim().toLowerCase();
+  if (CORE_PAGE_CONTEXT_FALLBACK_LABELS.has(normalizedLabel)) return true;
+
+  for (const key of CORE_PAGE_CONTEXT_KEYS) {
+    if (game.i18n?.has?.(key)) {
+      const loc = game.i18n.localize(key).trim().toLowerCase();
+      if (loc && loc === normalizedLabel) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Augment a page `HTMLElement` with hybrid jQuery-compatible helpers (`[0]`, `length`,
+ * `data(key)`, `attr(key)`) without any jQuery dependency so both modern DOM and legacy
+ * jQuery-style third-party module callbacks work seamlessly.
+ *
+ * @param {HTMLElement} el
+ * @param {JournalEntry} [journalEntry]
+ * @param {JournalEntryPage} [page]
+ * @returns {HTMLElement}
+ */
+export function augmentPageTargetElement(el, journalEntry, page) {
+  if (!el) return el;
+
+  const pageId = page?.id ?? el.dataset?.pageId ?? "";
+  const entryId = journalEntry?.id ?? page?.parent?.id ?? el.dataset?.entryId ?? "";
+
+  if (el.dataset) {
+    if (pageId && !el.dataset.pageId) el.dataset.pageId = pageId;
+    if (entryId && !el.dataset.entryId) el.dataset.entryId = entryId;
+    if (pageId && !el.dataset.documentId) el.dataset.documentId = pageId;
+    if (page?.uuid && !el.dataset.uuid) el.dataset.uuid = page.uuid;
+  }
+
+  const toCamelCase = (str) =>
+    String(str).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+
+  if (el[0] !== el) {
+    Object.defineProperty(el, 0, { value: el, enumerable: false, configurable: true });
+  }
+  if (el.length !== 1) {
+    Object.defineProperty(el, "length", { value: 1, enumerable: false, configurable: true });
+  }
+  if (typeof el.data !== "function") {
+    Object.defineProperty(el, "data", {
+      value(key) {
+        if (key === undefined) return { ...(el.dataset ?? {}) };
+        const camel = toCamelCase(key);
+        return (
+          el.dataset?.[camel] ??
+          el.dataset?.[key] ??
+          el.getAttribute?.(`data-${key}`) ??
+          undefined
+        );
+      },
+      enumerable: false,
+      configurable: true,
+    });
+  }
+  if (typeof el.attr !== "function") {
+    Object.defineProperty(el, "attr", {
+      value(key) {
+        return el.getAttribute?.(key) ?? undefined;
+      },
+      enumerable: false,
+      configurable: true,
+    });
+  }
+
+  return el;
+}
+
+/**
+ * Create a detached `<li class="directory-item page">` element carrying Foundry's standard
+ * `data-page-id` and `data-entry-id` attributes plus hybrid jQuery-compatible helpers
+ * (`[0]`, `length`, `data(key)`, `attr(key)`).
+ *
+ * @param {JournalEntry} journalEntry
+ * @param {JournalEntryPage} page
+ * @returns {HTMLElement}
+ */
+export function createSyntheticPageTarget(journalEntry, page) {
+  const el = document.createElement("li");
+  el.className = "directory-item page";
+  const pageId = page?.id ?? "";
+  const entryId = journalEntry?.id ?? page?.parent?.id ?? "";
+  el.dataset.pageId = pageId;
+  el.dataset.entryId = entryId;
+  el.dataset.documentId = pageId;
+  if (page?.uuid) el.dataset.uuid = page.uuid;
+  return augmentPageTargetElement(el, journalEntry, page);
+}
+
+/**
  * Core / Handout Forge header control action IDs already exposed in the Handout Forge toolbar
  * or native window chrome, excluded when scanning for third-party module header controls.
  */
@@ -715,7 +855,6 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
     const pageId =
       el?.dataset?.pageId ??
       el?.dataset?.documentId ??
-      el?.dataset?.entryId ??
       el?.closest?.("[data-page-id]")?.dataset?.pageId ??
       null;
     if (!pageId) return null;
@@ -783,45 +922,91 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
   }
 
   /**
-   * Fire Foundry's standard V13/V14 journal page context-menu hooks and return both the
-   * full option list and the subset injected by third-party modules.
+   * Query Foundry V13/V14's native `JournalEntrySheet` page context-menu pipeline and
+   * standard/legacy hooks, returning both the full Edit Mode menu list and the filtered
+   * third-party-only page options.
    * @returns {{allOptions: Array<object>, thirdPartyOptions: Array<object>}}
    */
   #collectPageContextMenuOptions() {
     const baseOptions = this.#getBasePageContextOptions();
     const baseRefs = new Set(baseOptions);
-    const allOptions = [...baseOptions];
+
+    // Seed probe array with Foundry's native JournalEntrySheet._getEntryContextOptions
+    // (captures core actions + any libWrapper / monkey-patched third-party page actions)
+    const probeOptions = [];
+    const nativeProto = foundry.applications?.sheets?.journal?.JournalEntrySheet?.prototype;
+    if (typeof nativeProto?._getEntryContextOptions === "function") {
+      try {
+        const nativeResult = nativeProto._getEntryContextOptions.call(this);
+        if (Array.isArray(nativeResult)) {
+          probeOptions.push(...nativeResult);
+        }
+      } catch (err) {
+        console.warn(`${MODULE_ID} | Error calling JournalEntrySheet._getEntryContextOptions:`, err);
+      }
+    }
+
+    // If native prototype returned no base entries, seed with Handout Forge's own base list
+    // so hooks inspecting existing entries see a standard context menu array
+    if (probeOptions.length === 0) {
+      probeOptions.push(...baseOptions);
+    }
 
     for (const hookName of [
       "getJournalEntryPageContextOptions",
+      "getJournalPageContextOptions",
       "getJournalEntrySheetContextOptions",
     ]) {
       try {
-        Hooks.call(hookName, this, allOptions);
+        Hooks.call(hookName, this, probeOptions);
       } catch (err) {
         console.warn(`${MODULE_ID} | Error executing ${hookName} hook:`, err);
       }
     }
 
-    // Deduplicate any third-party entries that hooked both hook names
+    // Extract deduplicated third-party page options (filtering out core Foundry & Handout Forge actions)
     const seenThirdParty = new Set();
-    const dedupedAll = [];
     const thirdPartyOptions = [];
 
-    for (const opt of allOptions) {
+    for (const opt of probeOptions) {
       if (!opt || typeof opt !== "object") continue;
-      if (baseRefs.has(opt)) {
-        dedupedAll.push(opt);
-        continue;
-      }
+      if (isCorePageContextOption(opt, baseRefs)) continue;
       const key = `${opt.name ?? ""}|${opt.icon ?? ""}`;
       if (seenThirdParty.has(key)) continue;
       seenThirdParty.add(key);
-      dedupedAll.push(opt);
       thirdPartyOptions.push(opt);
     }
 
-    return { allOptions: dedupedAll, thirdPartyOptions };
+    // Wrap third-party entries for Edit Mode ContextMenu so right-clicked sidebar <li> items
+    // also provide hybrid jQuery-compatible helpers and sheet `this` binding
+    const wrappedThirdPartyForEdit = thirdPartyOptions.map((opt) => ({
+      ...opt,
+      condition:
+        typeof opt.condition === "function"
+          ? (li) => {
+              const page = this.#resolvePageFromElement(li);
+              const target = augmentPageTargetElement(li, this.document, page);
+              try {
+                return Boolean(opt.condition.call(this, target));
+              } catch {
+                return false;
+              }
+            }
+          : opt.condition,
+      callback:
+        typeof opt.callback === "function"
+          ? (li) => {
+              const page = this.#resolvePageFromElement(li);
+              const target = augmentPageTargetElement(li, this.document, page);
+              return opt.callback.call(this, target);
+            }
+          : opt.callback,
+    }));
+
+    return {
+      allOptions: [...baseOptions, ...wrappedThirdPartyForEdit],
+      thirdPartyOptions,
+    };
   }
 
   /**
@@ -850,7 +1035,8 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
 
   /**
    * Collect third-party module header controls and page context options for the active
-   * Handout View and conditionally display the compact "Module Actions" toolbar button.
+   * Handout View (for both GMs and Players) and conditionally display the compact
+   * "Module Actions" toolbar button whenever at least one valid option exists.
    * @param {HTMLElement} rootEl
    */
   #syncThirdPartyToolbarActions(rootEl) {
@@ -861,7 +1047,7 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
     const menuEl = wrapper?.querySelector(".hf-module-actions-menu");
     if (!wrapper || !menuEl) return;
 
-    if (this._isEditMode || !game.user?.isGM || this._playerShowForced) {
+    if (this._isEditMode) {
       wrapper.hidden = true;
       menuEl.replaceChildren();
       return;
@@ -883,9 +1069,9 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
     }
     const headerActions = filterThirdPartyHeaderControls(rawHeaderControls, this);
 
-    // 2. Collect third-party page context-menu options for currently displayed page(s)
+    // 2. Collect third-party page context-menu options for currently displayed JournalEntryPage(s)
     const { thirdPartyOptions } = this.#collectPageContextMenuOptions();
-    const visiblePageTargets = [];
+    const visiblePages = [];
     const seenPageIds = new Set();
 
     for (const article of rootEl.querySelectorAll("article.journal-entry-page[data-page-id]")) {
@@ -894,25 +1080,29 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
       const pageDoc = this.document?.pages?.get(pageId);
       if (!pageDoc) continue;
       seenPageIds.add(pageId);
-      visiblePageTargets.push({ pageId, pageDoc, element: article });
+      visiblePages.push({ pageId, pageDoc });
     }
 
     const pageActions = [];
-    const multiPageVisible = visiblePageTargets.length > 1;
+    const multiPageVisible = visiblePages.length > 1;
 
-    for (const { pageId, pageDoc, element } of visiblePageTargets) {
+    for (const { pageId, pageDoc } of visiblePages) {
+      const syntheticTarget = createSyntheticPageTarget(this.document, pageDoc);
+
       for (const opt of thirdPartyOptions) {
         if (typeof opt.callback !== "function") continue;
         if (opt.condition === false) continue;
         if (typeof opt.condition === "function") {
           try {
-            if (!opt.condition(element)) continue;
+            if (!opt.condition.call(this, syntheticTarget)) continue;
           } catch {
             continue;
           }
         }
-        const label = localizeLabel(opt.name || "");
-        if (!label) continue;
+        const rawLabel = localizeLabel(opt.name || "");
+        if (!rawLabel) continue;
+
+        const displayLabel = multiPageVisible ? `${pageDoc.name}: ${rawLabel}` : rawLabel;
 
         pageActions.push({
           id: `hf-ext-page-${pageId}-${pageActions.length}`,
@@ -920,9 +1110,12 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
             ? game.i18n.format("HANDOUT_FORGE.ContextMenu.PageGroup", { name: pageDoc.name })
             : "page",
           pageId,
-          label,
+          label: displayLabel,
           icon: opt.icon || "",
-          run: async () => opt.callback(element),
+          run: async () => {
+            const freshTarget = createSyntheticPageTarget(this.document, pageDoc);
+            return opt.callback.call(this, freshTarget);
+          },
         });
       }
     }
@@ -938,7 +1131,8 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
 
     // Build clean, XSS-safe dropdown menu DOM
     menuEl.replaceChildren();
-    const showGroupHeaders = headerActions.length > 0 && pageActions.length > 0 || multiPageVisible;
+    const showGroupHeaders =
+      (headerActions.length > 0 && pageActions.length > 0) || multiPageVisible;
     let lastGroup = null;
 
     for (const item of combined) {
@@ -950,7 +1144,7 @@ export class HandoutForgeSheet extends BaseHandoutSheet {
           item.group === "journal"
             ? game.i18n.localize("HANDOUT_FORGE.ContextMenu.JournalGroup")
             : item.group === "page"
-              ? visiblePageTargets[0]?.pageDoc?.name ?? ""
+              ? visiblePages[0]?.pageDoc?.name ?? ""
               : item.group;
         if (groupHeader.textContent) menuEl.appendChild(groupHeader);
       }

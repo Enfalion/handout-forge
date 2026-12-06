@@ -2,6 +2,16 @@
 
 All notable changes to **Handout Forge** are documented in this file.
 
+## [v1.2.1] - 2026-12-06
+
+### Fixed
+- **Page-Level Third-Party Module Actions in Handout View:**
+  - Queries Foundry V13/V14's native `JournalEntrySheet.prototype._getEntryContextOptions` alongside `getJournalEntryPageContextOptions`, legacy `getJournalPageContextOptions`, and `getJournalEntrySheetContextOptions`, filtering out core Foundry actions (`Edit`, `Configure Ownership`, `Show Players`, `Duplicate`, `Delete`) so third-party page actions (such as Investigation Board's *"Text to Document Note"* and *"Discovered by Players"*) appear reliably in the floating Module Actions menu.
+  - Added `createSyntheticPageTarget(journalEntry, page)` and `augmentPageTargetElement()` providing a hybrid `HTMLElement` (`<li class="directory-item page" data-page-id="..." data-entry-id="...">`) augmented with `[0]`, `length`, `data(key)`, and `attr(key)` helpers (zero jQuery dependency) with `this` bound to the sheet instance.
+  - Double-page spreads displaying two distinct `JournalEntryPage` documents now collect valid third-party actions for both pages and group/prefix them cleanly by page title (`"Page Title: Action"`).
+- **Player Support for Third-Party Module Actions:** Exposed the conditional **Module Actions** floating toolbar button for **both GMs and Players** in Handout View whenever at least one valid third-party header or active-page option passes its `condition()` check, dynamically updating on every page turn (`nextPage`, `prevPage`, TOC jump).
+- **Edit Mode Sidebar DOM Attributes:** Standardized Edit Mode sidebar page list items to `class="hf-editor-page-item directory-item page"` with `data-page-id="<pageId>"` and `data-entry-id="<journalId>"` for full third-party context-menu compatibility.
+
 ## [v1.2.0] - 2026-12-06
 
 ### Added
